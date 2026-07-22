@@ -1,0 +1,9 @@
+assignment_id: REVIEW-ASSIGNMENT-ID
+subject_id: P0-SGX-MSX
+subject_version: 1.0.0
+required_role: TECHNICAL_STATISTICAL_REVIEWER
+actor_id: registered-actor-id
+principal_id: distinct-from-executor
+key_id: active-ed25519-key
+conflict_check: PASS
+status: ASSIGNED

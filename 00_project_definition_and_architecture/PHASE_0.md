@@ -2774,3 +2774,38 @@ MS1 cannot pass until executable legal, illegal, correction, staleness, superses
 ## Provisional cross-reference rule
 
 Until P0-SG5-MS1 and P0-SG3-MS5 are accepted, MS1 may enforce provisional role identifiers and lifecycle staleness hooks. Those provisional elements must be explicitly labeled and block final MS1 completion until integrated Wave A reconciliation passes.
+
+---
+
+# 19. Wave A v0.3 executable authority implementation
+
+## Implementation status
+
+The coupled Wave A implementation was hardened on 2026-07-22 after adversarial review of v0.2.
+Automated validation passes, but every Wave A task remains `AWAITING_REVIEW` until signed independent
+technical and governance review is complete.
+
+## Authoritative execution model
+
+- SQLite is the sole live operational authority and uses foreign keys, WAL locking, atomic transactions,
+  expected revisions, and idempotency records.
+- Ed25519-signed requests bind an active key to an actor and stable `principal_id`.
+- Self-approval separation compares principals, so role switching or issuing another key cannot bypass it.
+- The transition service derives roles, dependencies, conditions, artifacts, executor identity, and reviews
+  from stored evidence. Callers cannot declare these facts in a transition request.
+- Every allowed and rejected request enters an immutable, signed, hash-chained event log.
+- Deterministic Git-tracked exports provide review and database reconstruction without becoming a second
+  mutable workflow authority.
+
+## Lateral-edit and correction behavior
+
+A locked manuscript or governance artifact is never edited as the authoritative version. A correction opens
+a new draft version. The predecessor remains current until the replacement validates, receives independent
+signed review, is committed, and is locked. One atomic supersession operation then retains the predecessor,
+makes the replacement current, and marks only material downstream descendants stale.
+
+## Preserved prototype
+
+The pre-hardening prototype is preserved in Git commit `bb7684c` and tag
+`wave-a-ms1-v0.2-prehardening`. Its self-reported automated PASS is retained as historical evidence but its
+implementation disposition is `CORRECTION_REQUIRED`. Formal supersession is pending signed review of v0.3.

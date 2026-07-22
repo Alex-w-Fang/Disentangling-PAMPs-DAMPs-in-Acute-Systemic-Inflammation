@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "snapshot_file": "control_plane_snapshot.json",
+  "events_file": "control_plane_events.jsonl",
+  "last_event_sequence": 274,
+  "snapshot_hash": "327070699fab3eaa8aa7f39f676b2d127054f9c170fc017e01bbb6c398d4f719",
+  "exported_at": "2026-07-22T17:45:51.442983+00:00"
+}

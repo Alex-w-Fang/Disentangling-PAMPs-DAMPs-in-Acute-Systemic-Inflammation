@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Immutable artifact lock",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "lock_id",
+    "artifact_id",
+    "version",
+    "checksum",
+    "git_commit",
+    "actor_id",
+    "principal_id",
+    "key_id",
+    "event_id",
+    "locked_at"
+  ],
+  "properties": {
+    "lock_id": {
+      "type": "string"
+    },
+    "artifact_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "checksum": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "git_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "actor_id": {
+      "type": "string"
+    },
+    "principal_id": {
+      "type": "string"
+    },
+    "key_id": {
+      "type": "string"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "locked_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

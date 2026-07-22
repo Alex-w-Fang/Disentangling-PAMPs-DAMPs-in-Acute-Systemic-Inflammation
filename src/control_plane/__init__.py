@@ -1,5 +1,7 @@
-"""P0 control-plane execution modules."""
+"""Transactional, signed Wave A workflow control plane."""
 
-from .task_state_machine import TaskStateMachine, TransitionResult, evaluate_case
+from .errors import Decision
+from .service import ControlPlane, SignedRequest
 
-__all__ = ["TaskStateMachine", "TransitionResult", "evaluate_case"]
+__all__ = ["ControlPlane", "Decision", "SignedRequest"]
+__version__ = "0.3.0"

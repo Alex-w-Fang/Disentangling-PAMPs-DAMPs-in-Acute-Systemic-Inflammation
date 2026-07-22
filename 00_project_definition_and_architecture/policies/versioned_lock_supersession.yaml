@@ -1,0 +1,15 @@
+schema_version: 1.0.0
+authority_task: P0-SG5-MS3
+lock_requires:
+- schema_valid
+- checksum_current
+- provenance_complete
+- independent_signed_review
+- git_commit
+- RC_AUTHORITY
+locked_edit: TAMPER_REJECT
+replacement: NEW_VERSION_ONLY
+supersession:
+  replacement_must_be_locked: true
+  predecessor_retained: true
+  propagate_staleness: true

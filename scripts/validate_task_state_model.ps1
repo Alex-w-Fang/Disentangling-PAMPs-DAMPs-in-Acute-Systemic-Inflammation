@@ -1,8 +1,4 @@
-param(
-    [Parameter(Mandatory = $true)]
-    [string]$PythonExe,
-    [string]$Root = (Join-Path $PSScriptRoot '..')
-)
-
-& $PythonExe (Join-Path $PSScriptRoot 'validate_task_state_model.py') --root $Root
+$ErrorActionPreference = 'Stop'
+$python = 'C:\Users\27fan\AppData\Local\Programs\Python\Python312\python.exe'
+& $python (Join-Path $PSScriptRoot 'validate_wave_a.py')
 exit $LASTEXITCODE

@@ -1,0 +1,17 @@
+# Control-plane checksums cover exact bytes. This Windows-native repository
+# uses explicit CRLF checkout bytes so governed artifact digests are stable.
+* text=auto eol=crlf
+
+*.sqlite3 -text
+*.sqlite3-shm -text
+*.sqlite3-wal -text
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.pdf -text
+*.docx -text
+*.xlsx -text
+
+# Signed audit exports are canonical LF-delimited JSON/JSONL byte streams.
+00_project_definition_and_architecture/manifests/control_plane/*.json text eol=lf
+00_project_definition_and_architecture/manifests/control_plane/*.jsonl text eol=lf

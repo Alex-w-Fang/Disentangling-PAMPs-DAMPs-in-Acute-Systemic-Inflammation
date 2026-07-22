@@ -1,0 +1,29 @@
+{
+  "review_id": "WAVE-A-MS1-UNBIASED-REVIEW-20260722",
+  "verdict": "CORRECTION_REQUIRED",
+  "reviewed_version": "2.0.0",
+  "baseline_commit": "bb7684c",
+  "findings": [
+    {
+      "severity": "HIGH",
+      "code": "MISSING_IDENTITY_FAILS_OPEN"
+    },
+    {
+      "severity": "HIGH",
+      "code": "REAL_STALE_UPSTREAM_BLOCKS_INVALIDATION"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "CALLER_ASSERTED_EVIDENCE"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "NO_DURABLE_ATOMIC_AUTHORITY"
+    },
+    {
+      "severity": "MEDIUM",
+      "code": "SCHEMA_AND_VALIDATOR_SUPERFICIAL"
+    }
+  ],
+  "independent_review_status": "PENDING_SIGNED_REVIEW"
+}

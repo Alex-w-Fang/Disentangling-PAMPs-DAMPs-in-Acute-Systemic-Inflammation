@@ -1,0 +1,43 @@
+schema_version: 1.0.0
+authority_task: P0-SG5-MS1
+status: AWAITING_REVIEW
+identity_assurance:
+  algorithm: Ed25519
+  missing_identity: REJECT
+  revoked_key: REJECT
+  separation_key: principal_id
+roles:
+  EXECUTOR:
+    authoritative: true
+  AUTOMATED_VALIDATOR:
+    authoritative: true
+  SCIENTIFIC_REVIEWER:
+    authoritative: true
+  TECHNICAL_STATISTICAL_REVIEWER:
+    authoritative: true
+  GOVERNANCE_SECURITY_REVIEWER:
+    authoritative: true
+  RC_AUTHORITY:
+    authoritative: true
+  SYSTEM_ORCHESTRATOR:
+    authoritative: true
+bootstrap:
+  rc_authority: person:27fan
+  executor: service:codex
+  audit_system: system:audit
+self_approval:
+  prohibited: true
+  rule: No approving principal_id may equal the executor principal_id.
+risk_paths:
+  STANDARD:
+    reviews:
+    - AUTOMATED_VALIDATOR
+  ELEVATED:
+    reviews:
+    - TECHNICAL_STATISTICAL_REVIEWER
+  GATE_CRITICAL:
+    reviews:
+    - TECHNICAL_STATISTICAL_REVIEWER
+    - GOVERNANCE_SECURITY_REVIEWER
+    approval:
+    - RC_AUTHORITY

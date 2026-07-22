@@ -1,0 +1,12 @@
+schema_version: 1.0.0
+authority_task: P0-SG3-MS5
+default: MATERIAL
+material_change:
+  propagate_transitively: true
+  affected_passed_tasks: STALE
+  affected_unexecuted_tasks: NOT_READY
+nonmaterial_change:
+  propagate: false
+  signed_assessment_required: true
+unrelated_branches: UNCHANGED
+cycle_policy: REJECT_EDGE

@@ -52,3 +52,24 @@
 - Reason: This permits executable development and review while preserving SG5-MS1 and SG3-MS5 as the final authorities.
 - Status: Active
 - Blocking condition: MS1 cannot pass until both provisional references are reconciled.
+
+## P0-D008 - Preserve and correct the v0.2 prototype
+
+- Date: 2026-07-22
+- Decision: Preserve the original 19-file prototype in commit `bb7684c` and tag `wave-a-ms1-v0.2-prehardening`; classify its implementation as `CORRECTION_REQUIRED` after adversarial review.
+- Reason: Missing identity could pass review and a genuinely stale dependency blocked the required invalidation transition.
+- Status: Active; formal supersession waits for signed independent review of v0.3.
+
+## P0-D009 - Transactional and signed authority
+
+- Date: 2026-07-22
+- Decision: SQLite is the sole live operational authority; Ed25519 signatures bind requests to registered actors and `principal_id` enforces self-approval separation.
+- Reason: Caller-supplied roles, conditions, and artifact labels are not sufficient evidence.
+- Status: Implemented, automated validation passed, independent review pending.
+
+## P0-D010 - Git-tracked deterministic audit exports
+
+- Date: 2026-07-22
+- Decision: The runtime database is excluded from Git; deterministic snapshots and hash-chained event exports are tracked and can reconstruct the database.
+- Reason: This supports lateral manuscript edits, durable review, and recovery without making YAML prose a second live authority.
+- Status: Implemented, automated validation passed, independent review pending.

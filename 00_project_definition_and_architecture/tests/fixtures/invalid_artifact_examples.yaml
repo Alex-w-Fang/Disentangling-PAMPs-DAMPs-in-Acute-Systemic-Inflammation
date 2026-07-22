@@ -1,0 +1,63 @@
+- case_id: ART-INVALID-001
+  expected_code: checksum_pattern
+  document:
+    artifact_id: SYN-ART-001
+    artifact_type: document
+    schema_version: 1.0.0
+    producer_task: SYN-TASK-001
+    consumer_tasks: &id001 []
+    path: synthetic/output.json
+    format: markdown
+    schema_ref: null
+    required_fields: &id002 []
+    source_artifact_hashes: &id003 {}
+    content_checksum: not-a-hash
+    provenance_record: &id004
+      producer: P0-SGX-MSX
+      method: declared operation
+    validation_procedure: &id005
+      type: sha256_and_contract
+    retention_rule: retain_all_gate_critical_versions
+    sensitivity_classification: INTERNAL
+    version: 1.0.0
+    status: DRAFT
+- case_id: ART-INVALID-002
+  expected_code: status_enum
+  document:
+    artifact_id: SYN-ART-001
+    artifact_type: document
+    schema_version: 1.0.0
+    producer_task: SYN-TASK-001
+    consumer_tasks: *id001
+    path: synthetic/output.json
+    format: markdown
+    schema_ref: null
+    required_fields: *id002
+    source_artifact_hashes: *id003
+    content_checksum: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    provenance_record: *id004
+    validation_procedure: *id005
+    retention_rule: retain_all_gate_critical_versions
+    sensitivity_classification: INTERNAL
+    version: 1.0.0
+    status: CURRENT
+- case_id: ART-INVALID-003
+  expected_code: provenance_required
+  document:
+    artifact_id: SYN-ART-001
+    artifact_type: document
+    schema_version: 1.0.0
+    producer_task: SYN-TASK-001
+    consumer_tasks: *id001
+    path: synthetic/output.json
+    format: markdown
+    schema_ref: null
+    required_fields: *id002
+    source_artifact_hashes: *id003
+    content_checksum: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    provenance_record: {}
+    validation_procedure: *id005
+    retention_rule: retain_all_gate_critical_versions
+    sensitivity_classification: INTERNAL
+    version: 1.0.0
+    status: DRAFT

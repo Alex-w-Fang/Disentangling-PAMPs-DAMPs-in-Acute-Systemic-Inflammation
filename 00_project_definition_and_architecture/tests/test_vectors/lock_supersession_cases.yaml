@@ -1,0 +1,15 @@
+- case_id: LOCK-001
+  description: Validated committed reviewed artifact locks
+  expected: ALLOWED
+- case_id: LOCK-002
+  description: Post-lock byte edit is tampering
+  expected_reason: LOCKED_ARTIFACT_TAMPERED
+- case_id: LOCK-003
+  description: Same-principal producer cannot lock
+  expected_reason: SELF_APPROVAL_PROHIBITED
+- case_id: LOCK-004
+  description: Replacement must be locked before supersession
+  expected_reason: REPLACEMENT_NOT_LOCKED
+- case_id: LOCK-005
+  description: Supersession retains predecessor and stales descendants
+  expected: ALLOWED

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Artifact version contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_id",
+    "artifact_type",
+    "schema_version",
+    "producer_task",
+    "consumer_tasks",
+    "path",
+    "format",
+    "schema_ref",
+    "required_fields",
+    "source_artifact_hashes",
+    "content_checksum",
+    "provenance_record",
+    "validation_procedure",
+    "retention_rule",
+    "sensitivity_classification",
+    "version",
+    "status"
+  ],
+  "properties": {
+    "artifact_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]+$"
+    },
+    "artifact_type": {
+      "type": "string",
+      "minLength": 2
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "producer_task": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "consumer_tasks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "format": {
+      "type": "string"
+    },
+    "schema_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "required_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "source_artifact_hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-fA-F0-9]{64}$"
+      }
+    },
+    "content_checksum": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "provenance_record": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "validation_procedure": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "retention_rule": {
+      "type": "string",
+      "minLength": 2
+    },
+    "sensitivity_classification": {
+      "enum": [
+        "PUBLIC",
+        "INTERNAL",
+        "RESTRICTED"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "VALIDATED",
+        "LOCKED",
+        "STALE",
+        "SUPERSEDED",
+        "REJECTED"
+      ]
+    }
+  }
+}

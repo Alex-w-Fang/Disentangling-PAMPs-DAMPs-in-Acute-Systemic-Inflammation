@@ -1,0 +1,20 @@
+artifact_id: P0-SGX-MSX-A1
+artifact_type: document
+schema_version: 1.0.0
+producer_task: P0-SGX-MSX
+consumer_tasks: []
+path: relative/path.ext
+format: markdown
+schema_ref: null
+required_fields: []
+source_artifact_hashes: {}
+content_checksum: '0000000000000000000000000000000000000000000000000000000000000000'
+provenance_record:
+  producer: P0-SGX-MSX
+  method: declared operation
+validation_procedure:
+  type: sha256_and_contract
+retention_rule: retain_all_gate_critical_versions
+sensitivity_classification: INTERNAL
+version: 1.0.0
+status: DRAFT

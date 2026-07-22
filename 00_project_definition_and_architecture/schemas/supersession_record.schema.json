@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Artifact supersession",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "supersession_id",
+    "artifact_id",
+    "old_version",
+    "new_version",
+    "rationale",
+    "actor_id",
+    "principal_id",
+    "key_id",
+    "event_id",
+    "created_at"
+  ],
+  "properties": {
+    "supersession_id": {
+      "type": "string"
+    },
+    "artifact_id": {
+      "type": "string"
+    },
+    "old_version": {
+      "type": "string"
+    },
+    "new_version": {
+      "type": "string"
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 10
+    },
+    "actor_id": {
+      "type": "string"
+    },
+    "principal_id": {
+      "type": "string"
+    },
+    "key_id": {
+      "type": "string"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

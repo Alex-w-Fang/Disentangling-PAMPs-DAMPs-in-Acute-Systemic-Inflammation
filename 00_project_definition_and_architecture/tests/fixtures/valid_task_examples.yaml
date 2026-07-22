@@ -1,0 +1,36 @@
+- task_id: SYN-TASK-001
+  title: Synthetic validation task
+  phase: P0
+  step_group: SYN
+  scientific_purpose: Explain why this task is scientifically necessary.
+  depends_on: []
+  consumes: []
+  produces: []
+  invalidates: []
+  input_selector: {}
+  preconditions:
+  - task_schema_valid
+  operation:
+    type: DOCUMENTATION
+    description: Declared deterministic operation
+  acceptance_criteria:
+  - Declared outputs validate and required review passes
+  blocking_conditions: []
+  allowed_flags: []
+  risk_class: GATE_CRITICAL
+  executor_role: EXECUTOR
+  reviewer_role:
+  - TECHNICAL_STATISTICAL_REVIEWER
+  approval_role:
+  - RC_AUTHORITY
+  retry_policy:
+    maximum_attempts: 1
+    retryable_errors: []
+  checkpoint_policy:
+    enabled: false
+    boundaries: []
+  idempotency_key: P0-SGX-MSX-v1
+  resource_limits: {}
+  security_classification: INTERNAL
+  status: READY
+  artifact_version: 1.0.0

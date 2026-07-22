@@ -1,0 +1,73 @@
+- case_id: TASK-INVALID-001
+  expected_code: required
+  document:
+    task_id: X
+- case_id: TASK-INVALID-002
+  expected_code: status_enum
+  document:
+    task_id: SYN-TASK-001
+    title: Synthetic validation task
+    phase: P0
+    step_group: SYN
+    scientific_purpose: Explain why this task is scientifically necessary.
+    depends_on: &id001 []
+    consumes: &id002 []
+    produces: &id003 []
+    invalidates: &id004 []
+    input_selector: &id005 {}
+    preconditions: &id006
+    - task_schema_valid
+    operation: &id007
+      type: DOCUMENTATION
+      description: Declared deterministic operation
+    acceptance_criteria: &id008
+    - Declared outputs validate and required review passes
+    blocking_conditions: &id009 []
+    allowed_flags: &id010 []
+    risk_class: GATE_CRITICAL
+    executor_role: EXECUTOR
+    reviewer_role: &id011
+    - TECHNICAL_STATISTICAL_REVIEWER
+    approval_role: &id012
+    - RC_AUTHORITY
+    retry_policy: &id013
+      maximum_attempts: 1
+      retryable_errors: []
+    checkpoint_policy: &id014
+      enabled: false
+      boundaries: []
+    idempotency_key: P0-SGX-MSX-v1
+    resource_limits: &id015 {}
+    security_classification: INTERNAL
+    status: DONE
+    artifact_version: 1.0.0
+- case_id: TASK-INVALID-003
+  expected_code: unknown_field
+  document:
+    task_id: SYN-TASK-001
+    title: Synthetic validation task
+    phase: P0
+    step_group: SYN
+    scientific_purpose: Explain why this task is scientifically necessary.
+    depends_on: *id001
+    consumes: *id002
+    produces: *id003
+    invalidates: *id004
+    input_selector: *id005
+    preconditions: *id006
+    operation: *id007
+    acceptance_criteria: *id008
+    blocking_conditions: *id009
+    allowed_flags: *id010
+    risk_class: GATE_CRITICAL
+    executor_role: EXECUTOR
+    reviewer_role: *id011
+    approval_role: *id012
+    retry_policy: *id013
+    checkpoint_policy: *id014
+    idempotency_key: P0-SGX-MSX-v1
+    resource_limits: *id015
+    security_classification: INTERNAL
+    status: READY
+    artifact_version: 1.0.0
+    caller_asserted_pass: true

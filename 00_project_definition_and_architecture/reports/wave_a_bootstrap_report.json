@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "bootstrap_status": "PASS",
+  "database": "E:\\Ongoing Projects\\RP - Paper 1 - PAMPDAMP Triage\\.control_plane\\control_plane.sqlite3",
+  "bootstrap": {
+    "status": "INITIALIZED",
+    "database": "E:\\Ongoing Projects\\RP - Paper 1 - PAMPDAMP Triage\\.control_plane\\control_plane.sqlite3",
+    "event_id": "9f60e4fe-ea37-42dc-9315-f1e93fbf34c9",
+    "actors": [
+      "person:27fan",
+      "service:codex",
+      "system:audit"
+    ]
+  },
+  "registered_task_count": 35,
+  "registered_edge_count": 129,
+  "registered_validated_artifact_count": 54,
+  "source_commit": "bb7684c",
+  "source_tag": "wave-a-ms1-v0.2-prehardening",
+  "wave_a_state": "AWAITING_REVIEW",
+  "independent_review_status": "PENDING",
+  "generated_at": "2026-07-22T17:45:51.418576+00:00",
+  "real_biological_evidence_processed": false
+}

@@ -1,0 +1,23 @@
+- case_id: STALE-001
+  description: Direct consumer becomes stale
+  materiality: MATERIAL
+  expected_affected:
+  - TASK:SYN-TASK-B
+- case_id: STALE-002
+  description: Transitive descendant becomes stale
+  materiality: MATERIAL
+  expected_affected:
+  - TASK:SYN-TASK-B
+  - TASK:SYN-TASK-C
+- case_id: STALE-003
+  description: Unrelated branch remains current
+  materiality: MATERIAL
+  expected_unaffected:
+  - TASK:SYN-TASK-X
+- case_id: STALE-004
+  description: Signed nonmaterial edge does not propagate
+  materiality: NONMATERIAL
+  expected_affected: []
+- case_id: STALE-005
+  description: Cycle-forming edge is rejected
+  expected_reason: CYCLE_DETECTED

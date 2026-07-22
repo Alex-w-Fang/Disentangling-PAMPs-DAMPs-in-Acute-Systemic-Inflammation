@@ -1,8 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "task_state_transition_event.schema.json",
-  "title": "Task State Transition Event",
-  "description": "Auditable event emitted for an allowed or rejected task-state transition.",
+  "title": "Signed task state transition event",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,11 +11,15 @@
     "to_state",
     "trigger",
     "actor",
+    "executor_id",
+    "executor_principal_id",
     "task_version",
     "attempt_id",
     "input_artifact_versions",
     "decision",
     "reason_code",
+    "idempotency_key",
+    "request_hash",
     "recorded_at"
   ],
   "properties": {
@@ -26,42 +28,92 @@
       "minLength": 1
     },
     "task_id": {
-      "type": "string",
-      "pattern": "^P0-[A-Z0-9-]+$"
+      "type": "string"
     },
     "transition_id": {
       "type": [
         "string",
         "null"
-      ],
-      "pattern": "^T[0-9]{3}$"
+      ]
     },
     "from_state": {
-      "type": "string"
+      "enum": [
+        "DRAFT",
+        "NOT_READY",
+        "READY",
+        "RUNNING",
+        "BLOCKED",
+        "AWAITING_REVIEW",
+        "CORRECTION_REQUIRED",
+        "PASSED",
+        "PASSED_WITH_FLAGS",
+        "FAILED",
+        "STALE",
+        "SUPERSEDED",
+        "CANCELLED"
+      ]
     },
     "to_state": {
-      "type": "string"
+      "enum": [
+        "DRAFT",
+        "NOT_READY",
+        "READY",
+        "RUNNING",
+        "BLOCKED",
+        "AWAITING_REVIEW",
+        "CORRECTION_REQUIRED",
+        "PASSED",
+        "PASSED_WITH_FLAGS",
+        "FAILED",
+        "STALE",
+        "SUPERSEDED",
+        "CANCELLED"
+      ]
     },
     "trigger": {
-      "type": "string",
-      "pattern": "^[A-Z0-9_]+$"
+      "type": "string"
     },
     "actor": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
-        "role"
+        "principal_id",
+        "key_id",
+        "roles",
+        "signature"
       ],
       "properties": {
         "id": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string",
+          "minLength": 1
         },
-        "role": {
-          "type": "string"
+        "principal_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "EXECUTOR",
+              "AUTOMATED_VALIDATOR",
+              "SCIENTIFIC_REVIEWER",
+              "TECHNICAL_STATISTICAL_REVIEWER",
+              "GOVERNANCE_SECURITY_REVIEWER",
+              "RC_AUTHORITY",
+              "SYSTEM_ORCHESTRATOR"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 20
         }
       }
     },
@@ -71,32 +123,20 @@
         "null"
       ]
     },
+    "executor_principal_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "task_version": {
-      "type": "string",
-      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+      "type": "string"
     },
     "attempt_id": {
-      "type": "string",
-      "minLength": 1
+      "type": "string"
     },
     "input_artifact_versions": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "artifact_id",
-          "version"
-        ],
-        "properties": {
-          "artifact_id": {
-            "type": "string"
-          },
-          "version": {
-            "type": "string"
-          }
-        }
-      }
+      "type": "array"
     },
     "decision": {
       "enum": [
@@ -106,6 +146,14 @@
     },
     "reason_code": {
       "type": "string"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
     },
     "recorded_at": {
       "type": "string",

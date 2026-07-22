@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Signed review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "review_id",
+    "subject_kind",
+    "subject_id",
+    "subject_version",
+    "event_type",
+    "verdict",
+    "actor_id",
+    "principal_id",
+    "role_name",
+    "key_id",
+    "rationale",
+    "signature"
+  ],
+  "properties": {
+    "review_id": {
+      "type": "string"
+    },
+    "subject_kind": {
+      "enum": [
+        "TASK",
+        "ARTIFACT",
+        "WAVE"
+      ]
+    },
+    "subject_id": {
+      "type": "string"
+    },
+    "subject_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "APPROVED",
+        "APPROVED_WITH_FLAGS",
+        "CORRECTION_REQUIRED",
+        "REJECTED"
+      ]
+    },
+    "actor_id": {
+      "type": "string"
+    },
+    "principal_id": {
+      "type": "string"
+    },
+    "role_name": {
+      "enum": [
+        "EXECUTOR",
+        "AUTOMATED_VALIDATOR",
+        "SCIENTIFIC_REVIEWER",
+        "TECHNICAL_STATISTICAL_REVIEWER",
+        "GOVERNANCE_SECURITY_REVIEWER",
+        "RC_AUTHORITY",
+        "SYSTEM_ORCHESTRATOR"
+      ]
+    },
+    "key_id": {
+      "type": "string"
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 10
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 20
+    }
+  }
+}

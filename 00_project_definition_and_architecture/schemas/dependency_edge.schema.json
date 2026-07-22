@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dependency edge",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "edge_id",
+    "source_kind",
+    "source_id",
+    "source_version",
+    "target_kind",
+    "target_id",
+    "target_version",
+    "edge_type",
+    "materiality"
+  ],
+  "properties": {
+    "edge_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "source_kind": {
+      "enum": [
+        "TASK",
+        "ARTIFACT"
+      ]
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "source_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "target_kind": {
+      "enum": [
+        "TASK",
+        "ARTIFACT"
+      ]
+    },
+    "target_id": {
+      "type": "string"
+    },
+    "target_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "edge_type": {
+      "enum": [
+        "TASK_DEPENDS_ON_TASK",
+        "TASK_CONSUMES_ARTIFACT",
+        "ARTIFACT_DERIVED_FROM_ARTIFACT"
+      ]
+    },
+    "materiality": {
+      "enum": [
+        "MATERIAL",
+        "NONMATERIAL"
+      ]
+    }
+  }
+}

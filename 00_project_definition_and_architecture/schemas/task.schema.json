@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Executable task contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "title",
+    "phase",
+    "step_group",
+    "scientific_purpose",
+    "depends_on",
+    "consumes",
+    "produces",
+    "invalidates",
+    "input_selector",
+    "preconditions",
+    "operation",
+    "acceptance_criteria",
+    "blocking_conditions",
+    "allowed_flags",
+    "risk_class",
+    "executor_role",
+    "reviewer_role",
+    "approval_role",
+    "retry_policy",
+    "checkpoint_policy",
+    "idempotency_key",
+    "resource_limits",
+    "security_classification",
+    "status",
+    "artifact_version"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "phase": {
+      "type": "string"
+    },
+    "step_group": {
+      "type": "string"
+    },
+    "scientific_purpose": {
+      "type": "string",
+      "minLength": 10
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "consumes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "produces": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "invalidates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "input_selector": {
+      "type": "object"
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "operation": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "blocking_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "allowed_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "risk_class": {
+      "enum": [
+        "STANDARD",
+        "ELEVATED",
+        "GATE_CRITICAL"
+      ]
+    },
+    "executor_role": {
+      "enum": [
+        "EXECUTOR",
+        "AUTOMATED_VALIDATOR",
+        "SCIENTIFIC_REVIEWER",
+        "TECHNICAL_STATISTICAL_REVIEWER",
+        "GOVERNANCE_SECURITY_REVIEWER",
+        "RC_AUTHORITY",
+        "SYSTEM_ORCHESTRATOR"
+      ]
+    },
+    "reviewer_role": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "EXECUTOR",
+          "AUTOMATED_VALIDATOR",
+          "SCIENTIFIC_REVIEWER",
+          "TECHNICAL_STATISTICAL_REVIEWER",
+          "GOVERNANCE_SECURITY_REVIEWER",
+          "RC_AUTHORITY",
+          "SYSTEM_ORCHESTRATOR"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "approval_role": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "EXECUTOR",
+          "AUTOMATED_VALIDATOR",
+          "SCIENTIFIC_REVIEWER",
+          "TECHNICAL_STATISTICAL_REVIEWER",
+          "GOVERNANCE_SECURITY_REVIEWER",
+          "RC_AUTHORITY",
+          "SYSTEM_ORCHESTRATOR"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "retry_policy": {
+      "type": "object",
+      "required": [
+        "maximum_attempts",
+        "retryable_errors"
+      ],
+      "properties": {
+        "maximum_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "retryable_errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "checkpoint_policy": {
+      "type": "object",
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "boundaries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 3
+    },
+    "resource_limits": {
+      "type": "object"
+    },
+    "security_classification": {
+      "enum": [
+        "PUBLIC",
+        "INTERNAL",
+        "RESTRICTED"
+      ]
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "NOT_READY",
+        "READY",
+        "RUNNING",
+        "BLOCKED",
+        "AWAITING_REVIEW",
+        "CORRECTION_REQUIRED",
+        "PASSED",
+        "PASSED_WITH_FLAGS",
+        "FAILED",
+        "STALE",
+        "SUPERSEDED",
+        "CANCELLED"
+      ]
+    },
+    "artifact_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    }
+  }
+}
