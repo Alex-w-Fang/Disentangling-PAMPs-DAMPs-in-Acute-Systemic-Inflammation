@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task_state_transition_event.schema.json",
+  "title": "Task State Transition Event",
+  "description": "Auditable event emitted for an allowed or rejected task-state transition.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "task_id",
+    "transition_id",
+    "from_state",
+    "to_state",
+    "trigger",
+    "actor",
+    "task_version",
+    "attempt_id",
+    "input_artifact_versions",
+    "decision",
+    "reason_code",
+    "recorded_at"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^P0-[A-Z0-9-]+$"
+    },
+    "transition_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^T[0-9]{3}$"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    },
+    "trigger": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]+$"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    },
+    "executor_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "attempt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_artifact_versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_id",
+          "version"
+        ],
+        "properties": {
+          "artifact_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decision": {
+      "enum": [
+        "ALLOWED",
+        "REJECTED"
+      ]
+    },
+    "reason_code": {
+      "type": "string"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "artifact_id": "P0-SG3-MS1-A6",
+  "artifact_type": "task_state_validation_report",
+  "schema_version": "2.0.0",
+  "producer_task": "P0-SG3-MS1",
+  "validation_status": "PASS",
+  "automated_validation_status": "PASS",
+  "state_count": 13,
+  "transition_count": 34,
+  "legal_transition_tests": {
+    "total": 34,
+    "passed": 34,
+    "failed": 0
+  },
+  "illegal_transition_tests": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0
+  },
+  "role_restriction_tests": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "self_approval_rejected": true
+  },
+  "correction_cycle_tests": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "transition_ids": [
+      "T006",
+      "T009",
+      "T019",
+      "T022",
+      "T006",
+      "T009",
+      "T017"
+    ]
+  },
+  "staleness_tests": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "transition_ids": [
+      "T025",
+      "T032",
+      "T006",
+      "T009",
+      "T017"
+    ]
+  },
+  "supersession_tests": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "transition_ids": [
+      "T026"
+    ]
+  },
+  "structural_checks": {
+    "required_state_set_exact": true,
+    "all_declared_transitions_covered": true,
+    "undeclared_transitions_denied_by_default": true,
+    "event_schema_present": true,
+    "executable_engine_present": true,
+    "unit_tests_present": true
+  },
+  "failures": [],
+  "warnings": [
+    {
+      "code": "PROVISIONAL_ROLE_AUTHORITY",
+      "message": "Role identifiers are enforced provisionally pending P0-SG5-MS1."
+    },
+    {
+      "code": "PROVISIONAL_STALENESS_DETAIL",
+      "message": "MS1 lifecycle edges are enforced; detailed propagation semantics remain pending P0-SG3-MS5."
+    },
+    {
+      "code": "INDEPENDENT_REVIEW_PENDING",
+      "message": "Automated PASS does not constitute P0-SG3-MS1 PASS."
+    }
+  ],
+  "validator_version": "2.0.0",
+  "engine_version": "2.0.0",
+  "validated_at": "2026-07-22T06:15:08.135127+00:00",
+  "independent_review_status": "PENDING",
+  "task_state_after_validation": "AWAITING_REVIEW",
+  "scope_assertions": {
+    "real_evidence_processed": false,
+    "dataset_specific_logic_executed": false,
+    "synthetic_fixture_execution_performed": false
+  }
+}
