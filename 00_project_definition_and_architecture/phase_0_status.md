@@ -3,6 +3,7 @@
 ## Current truth
 
 - Phase: `P0 - Project Definition and Executable Architecture`
+- Phase 0 state: `IN_PROGRESS`
 - Current wave: `Wave A - Minimum control plane`
 - Wave A implementation version: `0.3.1 corrected candidate`
 - Wave A overall state: `CORRECTION_REQUIRED`

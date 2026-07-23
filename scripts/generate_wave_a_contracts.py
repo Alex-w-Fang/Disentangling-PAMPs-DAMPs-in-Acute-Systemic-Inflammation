@@ -597,7 +597,8 @@ and Git commit; corrections create a new version and targeted supersession stale
 
     manifest_path = P0 / "phase_0_execution_manifest.yaml"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    manifest["status"] = "ACTIVE_CORRECTION"
+    manifest["status"] = "IN_PROGRESS"
+    manifest["correction_cycle"] = "ACTIVE"
     manifest["wave_a"]["state"] = "CORRECTION_REQUIRED"
     manifest["rc0_status"] = "NOT_READY"
     for task in manifest["tasks"]:

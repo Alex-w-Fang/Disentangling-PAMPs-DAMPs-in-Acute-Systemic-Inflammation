@@ -3,6 +3,6 @@
   "snapshot_file": "control_plane_snapshot.json",
   "events_file": "control_plane_events.jsonl",
   "last_event_sequence": 284,
-  "snapshot_hash": "b1e69beed0a62b7a6e3776752dd0c922ad3a077693b626d092ec5b5b12377689",
-  "exported_at": "2026-07-23T01:38:04.678435+00:00"
+  "snapshot_hash": "07da16adf0477f70a56b20f6ea98d303473a7e898109444d2da3f8de3a9b5b82",
+  "exported_at": "2026-07-23T01:41:50.211787+00:00"
 }

@@ -5,7 +5,7 @@
   "bootstrap": {
     "status": "INITIALIZED",
     "database": "E:\\Ongoing Projects\\RP - Paper 1 - PAMPDAMP Triage\\.control_plane\\control_plane.sqlite3",
-    "event_id": "e098ec54-a346-4c8a-80a9-7f6ad6b6a522",
+    "event_id": "b64e0e5c-479c-4936-8d1e-7f515fe5cbd3",
     "actors": [
       "person:27fan",
       "service:codex",
@@ -20,6 +20,6 @@
   "wave_a_state": "CORRECTION_REQUIRED",
   "corrected_candidate_state": "AWAITING_INDEPENDENT_REREVIEW",
   "independent_review_status": "CORRECTION_REQUIRED_PENDING_REREVIEW",
-  "generated_at": "2026-07-23T01:38:04.655403+00:00",
+  "generated_at": "2026-07-23T01:41:50.189359+00:00",
   "real_biological_evidence_processed": false
 }
