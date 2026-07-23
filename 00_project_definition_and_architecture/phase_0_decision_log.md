@@ -73,3 +73,11 @@
 - Decision: The runtime database is excluded from Git; deterministic snapshots and hash-chained event exports are tracked and can reconstruct the database.
 - Reason: This supports lateral manuscript edits, durable review, and recovery without making YAML prose a second live authority.
 - Status: Implemented, automated validation passed, independent review pending.
+
+## P0-D011 - Internal PASS cannot clear the corrective-review verdict
+
+- Date: 2026-07-22
+- Decision: Keep P0-SG3-MS1, Wave A, and RC0 in `CORRECTION_REQUIRED` / `NOT_READY` despite a passing corrected-candidate test suite.
+- Reason: The prior independent verdict remains authoritative until a separate technical and governance principal signs re-review. The original internal report is retained as invalidated and replaced by `task_state_validation_v2.json`.
+- Corrective scope: Require real stale/superseded or verified change evidence, reject missing actor/executor and unauthorized roles with stable codes, validate actual generated events with Draft 2020-12 JSON Schema, and retain adversarial cases permanently.
+- Status: Corrective implementation complete; signed independent re-review pending.

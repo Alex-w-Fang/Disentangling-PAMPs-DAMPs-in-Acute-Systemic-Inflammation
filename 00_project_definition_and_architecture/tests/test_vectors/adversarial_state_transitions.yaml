@@ -1,0 +1,382 @@
+schema_version: 1.0.0
+producer_task: P0-SG3-MS1
+purpose: Permanent adversarial identity, invalidation, and reactivation regression
+  suite.
+cases:
+- case_id: ADV-ID-001
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: AWAITING_REVIEW
+  requested_state: PASSED
+  trigger: REQUIRED_REVIEWS_APPROVED
+  actor_role: TECHNICAL_STATISTICAL_REVIEWER
+  actor_id: ''
+  actor_principal_id: ''
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions:
+  - automated_validation_passed
+  - all_required_reviews_complete
+  - no_blocking_findings
+  - provenance_complete
+  available_artifacts:
+  - artifact_manifest
+  - review_record
+  review_events:
+  - required_reviews_approved
+  dependency_states:
+    P0-UPSTREAM-1: PASSED
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ID-001
+    attempt_id: ATTEMPT-ADV-ID-001
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: REJECTED
+  expected_reason_code: MISSING_ACTOR_ID
+- case_id: ADV-ID-002
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: AWAITING_REVIEW
+  requested_state: PASSED
+  trigger: REQUIRED_REVIEWS_APPROVED
+  actor_role: TECHNICAL_STATISTICAL_REVIEWER
+  actor_id: reviewer-1
+  actor_principal_id: principal-reviewer
+  executor_id: null
+  executor_principal_id: null
+  conditions:
+  - automated_validation_passed
+  - all_required_reviews_complete
+  - no_blocking_findings
+  - provenance_complete
+  available_artifacts:
+  - artifact_manifest
+  - review_record
+  review_events:
+  - required_reviews_approved
+  dependency_states:
+    P0-UPSTREAM-1: PASSED
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ID-002
+    attempt_id: ATTEMPT-ADV-ID-002
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: REJECTED
+  expected_reason_code: MISSING_EXECUTOR_ID
+- case_id: ADV-ID-003
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: AWAITING_REVIEW
+  requested_state: PASSED
+  trigger: REQUIRED_REVIEWS_APPROVED
+  actor_role: TECHNICAL_STATISTICAL_REVIEWER
+  actor_id: executor-1
+  actor_principal_id: principal-executor
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions:
+  - automated_validation_passed
+  - all_required_reviews_complete
+  - no_blocking_findings
+  - provenance_complete
+  available_artifacts:
+  - artifact_manifest
+  - review_record
+  review_events:
+  - required_reviews_approved
+  dependency_states:
+    P0-UPSTREAM-1: PASSED
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ID-003
+    attempt_id: ATTEMPT-ADV-ID-003
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: REJECTED
+  expected_reason_code: SELF_APPROVAL_PROHIBITED
+- case_id: ADV-ID-004
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: AWAITING_REVIEW
+  requested_state: PASSED
+  trigger: REQUIRED_REVIEWS_APPROVED
+  actor_role: EXECUTOR
+  actor_id: reviewer-1
+  actor_principal_id: principal-reviewer
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions:
+  - automated_validation_passed
+  - all_required_reviews_complete
+  - no_blocking_findings
+  - provenance_complete
+  available_artifacts:
+  - artifact_manifest
+  - review_record
+  review_events:
+  - required_reviews_approved
+  dependency_states:
+    P0-UPSTREAM-1: PASSED
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ID-004
+    attempt_id: ATTEMPT-ADV-ID-004
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: REJECTED
+  expected_reason_code: UNAUTHORIZED_ROLE
+- case_id: ADV-ID-005
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: AWAITING_REVIEW
+  requested_state: PASSED
+  trigger: REQUIRED_REVIEWS_APPROVED
+  actor_role: TECHNICAL_STATISTICAL_REVIEWER
+  actor_id: reviewer-1
+  actor_principal_id: principal-reviewer
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions:
+  - automated_validation_passed
+  - all_required_reviews_complete
+  - no_blocking_findings
+  - provenance_complete
+  available_artifacts:
+  - artifact_manifest
+  - review_record
+  review_events:
+  - required_reviews_approved
+  dependency_states:
+    P0-UPSTREAM-1: PASSED
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ID-005
+    attempt_id: ATTEMPT-ADV-ID-005
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: ALLOWED
+  expected_reason_code: OK
+- case_id: ADV-ST-001
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: PASSED
+  requested_state: STALE
+  trigger: DEPENDENCY_INVALIDATED
+  actor_role: SYSTEM_ORCHESTRATOR
+  actor_id: reviewer-1
+  actor_principal_id: principal-reviewer
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions:
+  - affected_dependency_changed
+  - impact_assessed
+  available_artifacts:
+  - invalidation_manifest
+  - dependency_change_event
+  review_events: []
+  dependency_states:
+    P0-UPSTREAM-1: STALE
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ST-001
+    attempt_id: ATTEMPT-ADV-ST-001
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: ALLOWED
+  expected_reason_code: OK
+- case_id: ADV-ST-002
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: PASSED
+  requested_state: STALE
+  trigger: DEPENDENCY_INVALIDATED
+  actor_role: SYSTEM_ORCHESTRATOR
+  actor_id: reviewer-1
+  actor_principal_id: principal-reviewer
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions:
+  - affected_dependency_changed
+  - impact_assessed
+  available_artifacts:
+  - invalidation_manifest
+  - dependency_change_event
+  review_events: []
+  dependency_states:
+    P0-UPSTREAM-1: SUPERSEDED
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ST-002
+    attempt_id: ATTEMPT-ADV-ST-002
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: ALLOWED
+  expected_reason_code: OK
+- case_id: ADV-ST-003
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: PASSED_WITH_FLAGS
+  requested_state: STALE
+  trigger: DEPENDENCY_INVALIDATED
+  actor_role: SYSTEM_ORCHESTRATOR
+  actor_id: reviewer-1
+  actor_principal_id: principal-reviewer
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions:
+  - affected_dependency_changed
+  - impact_assessed
+  available_artifacts:
+  - invalidation_manifest
+  - dependency_change_event
+  review_events: []
+  dependency_states:
+    P0-UPSTREAM-1: STALE
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ST-003
+    attempt_id: ATTEMPT-ADV-ST-003
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: ALLOWED
+  expected_reason_code: OK
+- case_id: ADV-ST-004
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: PASSED
+  requested_state: STALE
+  trigger: DEPENDENCY_INVALIDATED
+  actor_role: SYSTEM_ORCHESTRATOR
+  actor_id: reviewer-1
+  actor_principal_id: principal-reviewer
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions:
+  - affected_dependency_changed
+  - impact_assessed
+  available_artifacts:
+  - invalidation_manifest
+  - dependency_change_event
+  review_events: []
+  dependency_states:
+    P0-UPSTREAM-1: PASSED
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ST-004
+    attempt_id: ATTEMPT-ADV-ST-004
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: REJECTED
+  expected_reason_code: MISSING_INVALIDATION_EVIDENCE
+- case_id: ADV-ST-005
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: READY
+  requested_state: RUNNING
+  trigger: EXECUTION_STARTED
+  actor_role: EXECUTOR
+  actor_id: reviewer-1
+  actor_principal_id: principal-reviewer
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions:
+  - task_schema_valid
+  - dependencies_satisfied
+  - inputs_available
+  - authorization_valid
+  - idempotency_key_present
+  available_artifacts:
+  - task_contract
+  - input_manifest
+  review_events: []
+  dependency_states:
+    P0-UPSTREAM-1: STALE
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ST-005
+    attempt_id: ATTEMPT-ADV-ST-005
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: REJECTED
+  expected_reason_code: STALE_DEPENDENCY
+- case_id: ADV-ST-006
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: AWAITING_REVIEW
+  requested_state: PASSED
+  trigger: REQUIRED_REVIEWS_APPROVED
+  actor_role: TECHNICAL_STATISTICAL_REVIEWER
+  actor_id: reviewer-1
+  actor_principal_id: principal-reviewer
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions:
+  - automated_validation_passed
+  - all_required_reviews_complete
+  - no_blocking_findings
+  - provenance_complete
+  available_artifacts:
+  - artifact_manifest
+  - review_record
+  review_events:
+  - required_reviews_approved
+  dependency_states:
+    P0-UPSTREAM-1: STALE
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ST-006
+    attempt_id: ATTEMPT-ADV-ST-006
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: REJECTED
+  expected_reason_code: STALE_DEPENDENCY
+- case_id: ADV-ST-007
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: SUPERSEDED
+  requested_state: RUNNING
+  trigger: EXECUTION_STARTED
+  actor_role: EXECUTOR
+  actor_id: reviewer-1
+  actor_principal_id: principal-reviewer
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions: []
+  available_artifacts: []
+  review_events: []
+  dependency_states:
+    P0-UPSTREAM-1: PASSED
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ST-007
+    attempt_id: ATTEMPT-ADV-ST-007
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: REJECTED
+  expected_reason_code: ILLEGAL_TRANSITION
+- case_id: ADV-ST-008
+  task_id: P0-ADVERSARIAL-TASK
+  current_state: STALE
+  requested_state: PASSED
+  trigger: REQUIRED_REVIEWS_APPROVED
+  actor_role: TECHNICAL_STATISTICAL_REVIEWER
+  actor_id: reviewer-1
+  actor_principal_id: principal-reviewer
+  executor_id: executor-1
+  executor_principal_id: principal-executor
+  conditions: []
+  available_artifacts: []
+  review_events: []
+  dependency_states:
+    P0-UPSTREAM-1: PASSED
+  invalidation_evidence: []
+  active_blocking_conditions: []
+  event_record:
+    event_id: EVT-ADV-ST-008
+    attempt_id: ATTEMPT-ADV-ST-008
+    task_version: 1.0.0
+    input_artifact_versions: []
+  expected_decision: REJECTED
+  expected_reason_code: ILLEGAL_TRANSITION

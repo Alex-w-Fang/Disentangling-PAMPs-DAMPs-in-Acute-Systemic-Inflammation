@@ -200,16 +200,22 @@ class AuthorityManager:
         return SignedRequest(actor_id, key_id, idempotency_key, payload, signature)
 
     def verify(self, connection: Any, request: SignedRequest) -> IdentityContext | Decision:
-        if not request.actor_id or not request.key_id:
+        if not request.actor_id:
             return Decision.rejected(
-                "MISSING_ACTOR_IDENTITY", "Both actor_id and key_id are mandatory"
+                "MISSING_ACTOR_ID", "A nonempty actor_id is mandatory"
+            )
+        if not request.key_id:
+            return Decision.rejected(
+                "UNVERIFIED_ACTOR_IDENTITY", "A registered signing key is mandatory"
             )
         if not request.idempotency_key:
             return Decision.rejected(
                 "MISSING_IDEMPOTENCY_KEY", "A nonempty idempotency key is mandatory"
             )
         if not request.signature:
-            return Decision.rejected("MISSING_SIGNATURE", "The request is unsigned")
+            return Decision.rejected(
+                "UNVERIFIED_ACTOR_IDENTITY", "The request is unsigned"
+            )
         row = connection.execute(
             """SELECT a.actor_id,a.principal_id,a.status AS actor_status,
                       k.key_id,k.public_key,k.status AS key_status
@@ -218,11 +224,17 @@ class AuthorityManager:
             (request.actor_id, request.key_id),
         ).fetchone()
         if row is None:
-            return Decision.rejected("UNKNOWN_IDENTITY", "Actor or key is not registered")
+            return Decision.rejected(
+                "UNVERIFIED_ACTOR_IDENTITY", "Actor or key is not registered"
+            )
         if row["actor_status"] != "ACTIVE" or row["key_status"] != "ACTIVE":
-            return Decision.rejected("REVOKED_IDENTITY", "Actor or key is not active")
+            return Decision.rejected(
+                "UNVERIFIED_ACTOR_IDENTITY", "Actor or key is not active"
+            )
         if not verify_payload(row["public_key"], request.signed_content, request.signature):
-            return Decision.rejected("INVALID_SIGNATURE", "Signature verification failed")
+            return Decision.rejected(
+                "UNVERIFIED_ACTOR_IDENTITY", "Signature verification failed"
+            )
         roles = frozenset(
             item["role_name"]
             for item in connection.execute(

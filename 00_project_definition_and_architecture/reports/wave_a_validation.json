@@ -1,10 +1,11 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "automated_validation_status": "PASS",
-  "independent_review_status": "PENDING",
-  "overall_task_state": "AWAITING_REVIEW",
-  "validated_at": "2026-07-22T17:23:41.938377+00:00",
-  "artifact_id": "WAVE-A-INTEGRATED-VALIDATION-0.3.0",
+  "independent_review_status": "CORRECTION_REQUIRED_PENDING_REREVIEW",
+  "overall_task_state": "CORRECTION_REQUIRED",
+  "corrected_candidate_state": "AWAITING_INDEPENDENT_REREVIEW",
+  "validated_at": "2026-07-23T01:36:44.648414+00:00",
+  "artifact_id": "WAVE-A-INTEGRATED-VALIDATION-0.3.1",
   "wave": "A",
   "task_ids": [
     "P0-SG3-MS1",
@@ -14,10 +15,13 @@
     "P0-SG5-MS1",
     "P0-SG5-MS3"
   ],
-  "unit_test_count": 7,
-  "integration_test_count": 9,
+  "unit_test_count": 28,
+  "integration_test_count": 10,
   "legal_vector_count": 34,
   "illegal_vector_count": 25,
+  "adversarial_vector_count": 13,
+  "event_schema_case_count": 13,
   "real_biological_evidence_processed": false,
-  "completion_gate": "SIGNED_INDEPENDENT_TECHNICAL_AND_GOVERNANCE_REVIEW_PENDING"
+  "overall_verdict": "CORRECTION_REQUIRED",
+  "completion_gate": "SIGNED_INDEPENDENT_TECHNICAL_AND_GOVERNANCE_REREVIEW_REQUIRED"
 }

@@ -58,7 +58,7 @@ class ArtifactOperations:
                 return response
             assert identity is not None
             if not identity.roles.intersection({"EXECUTOR", "SYSTEM_ORCHESTRATOR"}):
-                decision = Decision.rejected("ROLE_NOT_ALLOWED", "Executor authority required")
+                decision = Decision.rejected("UNAUTHORIZED_ROLE", "Executor authority required")
                 return self.authority.append_outcome(
                     connection, request, decision, event_type="ARTIFACT_REGISTERED",
                     object_kind="ARTIFACT", object_id=artifact_id)
@@ -166,7 +166,7 @@ class ArtifactOperations:
                 return response
             assert identity is not None
             if not identity.roles.intersection({"AUTOMATED_VALIDATOR", "TECHNICAL_STATISTICAL_REVIEWER"}):
-                decision = Decision.rejected("ROLE_NOT_ALLOWED", "Validator authority required")
+                decision = Decision.rejected("UNAUTHORIZED_ROLE", "Validator authority required")
                 return self.authority.append_outcome(
                     connection, request, decision, event_type="ARTIFACT_VALIDATED",
                     object_kind="ARTIFACT", object_id=artifact_id)
@@ -212,7 +212,7 @@ class ArtifactOperations:
                 (artifact_id, old_version)).fetchone()
             destination = self._path(new_path)
             if "EXECUTOR" not in identity.roles:
-                decision = Decision.rejected("ROLE_NOT_ALLOWED", "Executor authority required")
+                decision = Decision.rejected("UNAUTHORIZED_ROLE", "Executor authority required")
             elif source is None:
                 decision = Decision.rejected("UNKNOWN_ARTIFACT_VERSION", "Source version is absent")
             elif connection.execute(
@@ -275,7 +275,7 @@ class ArtifactOperations:
                 return response
             assert identity is not None
             if not identity.roles.intersection({"EXECUTOR", "SYSTEM_ORCHESTRATOR"}):
-                decision = Decision.rejected("ROLE_NOT_ALLOWED", "Executor authority required")
+                decision = Decision.rejected("UNAUTHORIZED_ROLE", "Executor authority required")
             else:
                 errors = self.schemas.validate("dependency_edge.schema.json", edge)
                 if errors:
@@ -336,7 +336,7 @@ class ArtifactOperations:
                 decision = Decision.rejected(
                     "AUDIT_EXPORT_PENDING", "Export and verify the audit chain before locking")
             elif "RC_AUTHORITY" not in identity.roles:
-                decision = Decision.rejected("ROLE_NOT_ALLOWED", "Only RC authority may lock")
+                decision = Decision.rejected("UNAUTHORIZED_ROLE", "Only RC authority may lock")
             elif row is None:
                 decision = Decision.rejected("UNKNOWN_ARTIFACT_VERSION", "Version is absent")
             elif row["status"] != "VALIDATED":
@@ -463,7 +463,7 @@ class ArtifactOperations:
                 decision = Decision.rejected(
                     "AUDIT_EXPORT_PENDING", "Export and verify the audit chain before supersession")
             elif "RC_AUTHORITY" not in identity.roles:
-                decision = Decision.rejected("ROLE_NOT_ALLOWED", "Only RC authority may supersede")
+                decision = Decision.rejected("UNAUTHORIZED_ROLE", "Only RC authority may supersede")
             elif old is None or new is None:
                 decision = Decision.rejected("UNKNOWN_ARTIFACT_VERSION", "Old or new version is absent")
             elif old["status"] != "LOCKED" or new["status"] != "LOCKED":
@@ -506,7 +506,7 @@ class ArtifactOperations:
             assert identity is not None
             if not identity.roles.intersection({"SYSTEM_ORCHESTRATOR", "RC_AUTHORITY"}):
                 decision = Decision.rejected(
-                    "ROLE_NOT_ALLOWED", "Invalidation requires orchestrator or RC authority")
+                    "UNAUTHORIZED_ROLE", "Invalidation requires orchestrator or RC authority")
             elif not connection.execute(
                 "SELECT 1 FROM artifacts WHERE artifact_id=?", (artifact_id,)).fetchone():
                 decision = Decision.rejected("UNKNOWN_ARTIFACT", "Source artifact is absent")

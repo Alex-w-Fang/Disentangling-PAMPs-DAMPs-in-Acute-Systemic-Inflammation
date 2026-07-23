@@ -19,6 +19,7 @@ TEMPLATES = P0 / "templates"
 FIXTURES = P0 / "tests" / "fixtures"
 VECTORS = P0 / "tests" / "test_vectors"
 REPORTS = P0 / "reports"
+REVIEWS = P0 / "reviews"
 SG3 = P0 / "02_execution_contract" / "sg3_state_task_artifact_dependency"
 SG5 = P0 / "03_governance" / "sg5_review_lock_change_recovery"
 
@@ -28,6 +29,20 @@ STATES = ["DRAFT", "NOT_READY", "READY", "RUNNING", "BLOCKED", "AWAITING_REVIEW"
 ROLES = ["EXECUTOR", "AUTOMATED_VALIDATOR", "SCIENTIFIC_REVIEWER",
          "TECHNICAL_STATISTICAL_REVIEWER", "GOVERNANCE_SECURITY_REVIEWER",
          "RC_AUTHORITY", "SYSTEM_ORCHESTRATOR"]
+REASON_CODES = [
+    "OK", "MISSING_ACTOR_ID", "MISSING_EXECUTOR_ID", "SELF_APPROVAL_PROHIBITED",
+    "UNAUTHORIZED_ROLE", "UNVERIFIED_ACTOR_IDENTITY", "UNKNOWN_CURRENT_STATE",
+    "UNKNOWN_REQUESTED_STATE", "ILLEGAL_TRANSITION", "INVALID_TRIGGER",
+    "MISSING_INVALIDATION_EVIDENCE", "STALE_DEPENDENCY", "DEPENDENCY_NOT_ACCEPTED",
+    "BLOCKING_CONDITION_PRESENT", "MISSING_REQUIRED_CONDITION",
+    "MISSING_REQUIRED_ARTIFACT", "MISSING_REQUIRED_REVIEW", "MISSING_EVENT_RECORD",
+    "INVALID_EVENT_RECORD", "UNKNOWN_TASK", "CONCURRENT_STATE_MODIFICATION",
+    "AUDIT_EXPORT_PENDING",
+]
+REVIEW_TRIGGERS = [
+    "REQUIRED_REVIEWS_APPROVED", "REQUIRED_REVIEWS_APPROVED_WITH_FLAGS",
+    "REVIEW_REQUIRES_CORRECTION", "REVIEW_CONFIRMS_BLOCKING_FAILURE",
+]
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -136,25 +151,41 @@ def schemas() -> dict[str, dict[str, Any]]:
     }
     review = object_schema("Signed review", list(review_fields), review_fields)
     event_fields = {
-        "event_id": {"type": "string", "minLength": 1}, "task_id": {"type": "string"},
+        "event_id": {"type": "string", "minLength": 1},
+        "task_id": {"type": "string", "minLength": 1},
         "transition_id": {"type": ["string", "null"]}, "from_state": {"enum": STATES},
-        "to_state": {"enum": STATES}, "trigger": {"type": "string"},
+        "to_state": {"enum": STATES}, "trigger": {"type": "string", "minLength": 1},
         "actor": {"type": "object", "additionalProperties": False,
-            "required": ["id", "principal_id", "key_id", "roles", "signature"],
+            "required": ["id", "asserted_role", "principal_id", "key_id", "roles", "signature"],
             "properties": {"id": {"type": "string", "minLength": 1},
+                "asserted_role": {"enum": ROLES},
                 "principal_id": {"type": "string", "minLength": 1},
                 "key_id": {"type": "string", "minLength": 1},
                 "roles": role_list, "signature": {"type": "string", "minLength": 20}}},
-        "executor_id": {"type": ["string", "null"]},
-        "executor_principal_id": {"type": ["string", "null"]},
-        "task_version": {"type": "string"}, "attempt_id": {"type": "string"},
-        "input_artifact_versions": {"type": "array"},
-        "decision": {"enum": ["ALLOWED", "REJECTED"]}, "reason_code": {"type": "string"},
+        "executor_id": {"type": ["string", "null"], "minLength": 1},
+        "executor_principal_id": {"type": ["string", "null"], "minLength": 1},
+        "task_version": {"type": "string", "minLength": 1},
+        "attempt_id": {"type": "string", "minLength": 1},
+        "input_artifact_versions": {"type": "array", "items": {
+            "anyOf": [{"type": "string", "minLength": 1}, {
+                "type": "object", "additionalProperties": False,
+                "required": ["artifact_id", "version"],
+                "properties": {"artifact_id": {"type": "string", "minLength": 1},
+                               "version": {"type": "string", "minLength": 1}}}]}},
+        "decision": {"enum": ["ALLOWED", "REJECTED"]},
+        "reason_code": {"enum": REASON_CODES},
         "idempotency_key": {"type": "string", "minLength": 1},
         "request_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "recorded_at": {"type": "string", "format": "date-time"},
     }
     event = object_schema("Signed task state transition event", list(event_fields), event_fields)
+    event["allOf"] = [{
+        "if": {"properties": {"trigger": {"enum": REVIEW_TRIGGERS}},
+               "required": ["trigger"]},
+        "then": {"properties": {
+            "executor_id": {"type": "string", "minLength": 1},
+            "executor_principal_id": {"type": "string", "minLength": 1}}},
+    }]
     return {"task.schema.json": task, "artifact.schema.json": artifact,
             "dependency_edge.schema.json": edge, "lock_record.schema.json": lock,
             "supersession_record.schema.json": supersession, "review_record.schema.json": review,
@@ -351,15 +382,48 @@ the predecessor `SUPERSEDED`, select the replacement as current, and invalidate 
         "independent_review_status": "PENDING_SIGNED_REVIEW",
     }
     write_json(REPORTS / "task_state_unbiased_review.json", review)
+    write_json(REPORTS / "p0_sg3_ms1_corrective_action_report.json", {
+        "schema_version": "1.0.0", "task_id": "P0-SG3-MS1",
+        "corrective_action_status": "IN_PROGRESS", "overall_verdict": "CORRECTION_REQUIRED",
+        "blocking_findings": ["MISSING_IDENTITY_FAIL_OPEN",
+            "INVALID_STALENESS_PROPAGATION_TEST", "EVENT_SCHEMA_NOT_EXECUTED"],
+        "replacement_validation_report": "reports/task_state_validation_v2.json",
+        "independent_rereview": "REQUIRED"})
+    write_text(REVIEWS / "p0_sg3_ms1_independent_review_response.md", """
+# P0-SG3-MS1 independent review response
+
+The independent verdict on the v0.2 baseline is accepted as `CORRECTION_REQUIRED`. The prior internal
+validation report is retained and marked invalidated. The corrected candidate adds fail-closed identity
+reason codes, real stale/superseded invalidation evidence, permanent adversarial vectors, generated-event
+Draft 2020-12 schema validation, durable SQLite authority, idempotency, and optimistic revision control.
+
+This response is not an approval. P0-SG3-MS1, Wave A, and RC0 remain blocked until a different technical
+and governance principal signs the re-review of the corrected candidate and its replacement report.
+""")
     write_json(P0 / "migration_records" / "wave_a_v0.2_to_v0.3.json", {
         "migration_id": "WAVE-A-0.2-TO-0.3", "source_commit": "bb7684c",
         "source_tag": "wave-a-ms1-v0.2-prehardening", "source_status": "CORRECTION_REQUIRED",
-        "replacement_version": "0.3.0", "supersession_status": "PENDING_REPLACEMENT_REVIEW",
+        "replacement_version": "0.3.1", "supersession_status": "PENDING_REPLACEMENT_REVIEW",
         "reason": "Adversarial review found fail-open identity and invalidation behavior."})
     model_path = SG3 / "task_state_model.yaml"
     model = json.loads(model_path.read_text(encoding="utf-8"))
-    model.update({"schema_version": "3.0.0", "version": "3.0.0", "status": "CORRECTION_REQUIRED",
+    model.update({"schema_version": "3.1.0", "version": "3.1.0", "status": "CORRECTION_REQUIRED",
                   "review_status": "PENDING_INDEPENDENT_TECHNICAL_REVIEW"})
+    model["enforcement_scope"] = {
+        "pure_evaluator": "REGISTRY_DERIVED_POLICY_EVALUATION",
+        "public_service": "AUTHORITATIVE_TRANSACTIONAL_ENFORCEMENT",
+        "authoritative_identity_verification": True,
+        "authoritative_role_lookup": True,
+        "artifact_existence_verification": True,
+        "checksum_recalculation": True,
+        "review_signature_verification": True,
+        "dependency_registry_lookup": True,
+        "caller_asserted_evidence_accepted": False,
+    }
+    model["reason_code_contract"] = REASON_CODES
+    model["dependency_staleness_policy"]["valid_invalidation_evidence"] = [
+        "STALE_UPSTREAM", "SUPERSEDED_UPSTREAM", "VALID_INVALIDATION_EVENT",
+        "VALID_SUPERSESSION_RECORD", "UPSTREAM_VERSION_CHANGED", "UPSTREAM_CHECKSUM_CHANGED"]
     model["role_authority"] = {"status": "AUTHORITATIVE_AWAITING_REVIEW",
         "authoritative_task": "P0-SG5-MS1", "rule": "Registry roles and principal separation apply."}
     model["self_approval_policy"]["rule"] = (
@@ -387,13 +451,14 @@ the predecessor `SUPERSEDED`, select the replacement as current, and invalidate 
         f"{'yes' if state['reviewable'] else 'no'} |"
         for state in model["states"])
     write_text(SG3 / "task_state_model.md", f"""
-# Task-state model v3.0.0
+# Task-state model v3.1.0
 
 ## Authority and completion state
 
-This document explains `task_state_model.yaml`; the YAML model and transactional service are executable
-authority. All thirteen states and thirty-four declared transitions validate automatically. The implementation
-remains `AWAITING_REVIEW`: automated PASS cannot replace signed independent technical/governance review.
+This document explains `task_state_model.yaml`. The pure state-machine class evaluates only trusted,
+registry-derived context; it does not accept public caller assertions. The transactional service verifies
+signatures, roles, task state, artifacts, dependencies, reviews, and revision before invoking the evaluator.
+The overall verdict remains `CORRECTION_REQUIRED` until signed independent technical/governance re-review.
 
 ## States
 
@@ -423,9 +488,10 @@ dependencies, current artifact bytes and checksums, facts, blockers, and signed 
 evaluates the declared edge. Unknown edges, missing identity, stale execution inputs, caller-asserted evidence,
 same-principal approval, revision conflicts, and incomplete event context fail closed with stable reason codes.
 
-`PASSED -> STALE` is an invalidation transition, so a genuinely stale or superseded upstream dependency is
-evidence for that transition rather than a blocker. Dependency-currency blockers continue to apply to readiness,
-execution, review passage, and rerun transitions.
+`PASSED -> STALE` and `PASSED_WITH_FLAGS -> STALE` require a genuinely stale/superseded upstream or a
+verified invalidation, supersession, version-change, or checksum-change record. A merely `PASSED` upstream
+without verified change evidence is rejected as `MISSING_INVALIDATION_EVIDENCE`. Dependency-currency blockers
+continue to apply to readiness, execution, review passage, and rerun transitions.
 
 ## Identity separation
 
@@ -439,12 +505,116 @@ Every allow and reject decision is transactionally appended to a signed hash cha
 locking, and supersession also require current deterministic audit exports. Locked bytes must match their SHA-256
 and Git commit; corrections create a new version and targeted supersession stales only material descendants.
 """)
-    for vector_name in ("legal_state_transitions.yaml", "illegal_state_transitions.yaml"):
-        vector_path = VECTORS / vector_name
-        vector = json.loads(vector_path.read_text(encoding="utf-8"))
-        vector["schema_version"] = "3.0.0"
-        vector["engine_contract"] = "src/control_plane/task_state_machine.py + src/control_plane/task_service.py"
-        vector_path.write_text(json.dumps(vector, separators=(",", ":")) + "\n", encoding="utf-8")
+    legal_path = VECTORS / "legal_state_transitions.yaml"
+    legal = json.loads(legal_path.read_text(encoding="utf-8"))
+    legal.update({"schema_version": "3.1.0",
+        "engine_contract": "src/control_plane/task_state_machine.py + src/control_plane/task_service.py"})
+    for case in legal["cases"]:
+        if case["case_id"] == "L025":
+            case["dependency_states"] = {"P0-UPSTREAM-1": "STALE"}
+        elif case["case_id"] == "L027":
+            case["dependency_states"] = {"P0-UPSTREAM-1": "SUPERSEDED"}
+    legal_path.write_text(json.dumps(legal, separators=(",", ":")) + "\n", encoding="utf-8")
+
+    illegal_path = VECTORS / "illegal_state_transitions.yaml"
+    illegal = json.loads(illegal_path.read_text(encoding="utf-8"))
+    illegal.update({"schema_version": "3.1.0",
+        "engine_contract": "src/control_plane/task_state_machine.py + src/control_plane/task_service.py"})
+    for case in illegal["cases"]:
+        if case["case_id"] == "I015":
+            case["expected_reason_code"] = "UNAUTHORIZED_ROLE"
+        elif case["case_id"] == "I020":
+            case["event_record"] = {"event_id": "EVT-I020", "attempt_id": "ATTEMPT-I020",
+                "task_version": "1.0.0", "input_artifact_versions": []}
+            case["expected_reason_code"] = "MISSING_INVALIDATION_EVIDENCE"
+    illegal_path.write_text(json.dumps(illegal, separators=(",", ":")) + "\n", encoding="utf-8")
+
+    def adversarial_case(case_id: str, from_state: str, to_state: str, trigger: str,
+                         role: str, expected: str, reason: str, **overrides: Any) -> dict[str, Any]:
+        transition = next((item for item in model["transitions"]
+            if item["from_state"] == from_state and item["to_state"] == to_state
+            and item["trigger"] == trigger), None)
+        case = {
+            "case_id": case_id, "task_id": "P0-ADVERSARIAL-TASK",
+            "current_state": from_state, "requested_state": to_state, "trigger": trigger,
+            "actor_role": role, "actor_id": "reviewer-1",
+            "actor_principal_id": "principal-reviewer", "executor_id": "executor-1",
+            "executor_principal_id": "principal-executor",
+            "conditions": list(transition["required_conditions"]) if transition else [],
+            "available_artifacts": list(transition["required_artifacts"]) if transition else [],
+            "review_events": list(transition["required_review_events"]) if transition else [],
+            "dependency_states": {"P0-UPSTREAM-1": "PASSED"},
+            "invalidation_evidence": [], "active_blocking_conditions": [],
+            "event_record": {"event_id": f"EVT-{case_id}", "attempt_id": f"ATTEMPT-{case_id}",
+                "task_version": "1.0.0", "input_artifact_versions": []},
+            "expected_decision": expected, "expected_reason_code": reason,
+        }
+        case.update(overrides)
+        return case
+
+    adversarial = {"schema_version": "1.0.0", "producer_task": "P0-SG3-MS1",
+        "purpose": "Permanent adversarial identity, invalidation, and reactivation regression suite.",
+        "cases": [
+            adversarial_case("ADV-ID-001", "AWAITING_REVIEW", "PASSED",
+                "REQUIRED_REVIEWS_APPROVED", "TECHNICAL_STATISTICAL_REVIEWER",
+                "REJECTED", "MISSING_ACTOR_ID", actor_id="", actor_principal_id=""),
+            adversarial_case("ADV-ID-002", "AWAITING_REVIEW", "PASSED",
+                "REQUIRED_REVIEWS_APPROVED", "TECHNICAL_STATISTICAL_REVIEWER",
+                "REJECTED", "MISSING_EXECUTOR_ID", executor_id=None,
+                executor_principal_id=None),
+            adversarial_case("ADV-ID-003", "AWAITING_REVIEW", "PASSED",
+                "REQUIRED_REVIEWS_APPROVED", "TECHNICAL_STATISTICAL_REVIEWER",
+                "REJECTED", "SELF_APPROVAL_PROHIBITED", actor_id="executor-1",
+                actor_principal_id="principal-executor"),
+            adversarial_case("ADV-ID-004", "AWAITING_REVIEW", "PASSED",
+                "REQUIRED_REVIEWS_APPROVED", "EXECUTOR", "REJECTED", "UNAUTHORIZED_ROLE"),
+            adversarial_case("ADV-ID-005", "AWAITING_REVIEW", "PASSED",
+                "REQUIRED_REVIEWS_APPROVED", "TECHNICAL_STATISTICAL_REVIEWER", "ALLOWED", "OK"),
+            adversarial_case("ADV-ST-001", "PASSED", "STALE", "DEPENDENCY_INVALIDATED",
+                "SYSTEM_ORCHESTRATOR", "ALLOWED", "OK",
+                dependency_states={"P0-UPSTREAM-1": "STALE"}),
+            adversarial_case("ADV-ST-002", "PASSED", "STALE", "DEPENDENCY_INVALIDATED",
+                "SYSTEM_ORCHESTRATOR", "ALLOWED", "OK",
+                dependency_states={"P0-UPSTREAM-1": "SUPERSEDED"}),
+            adversarial_case("ADV-ST-003", "PASSED_WITH_FLAGS", "STALE", "DEPENDENCY_INVALIDATED",
+                "SYSTEM_ORCHESTRATOR", "ALLOWED", "OK",
+                dependency_states={"P0-UPSTREAM-1": "STALE"}),
+            adversarial_case("ADV-ST-004", "PASSED", "STALE", "DEPENDENCY_INVALIDATED",
+                "SYSTEM_ORCHESTRATOR", "REJECTED", "MISSING_INVALIDATION_EVIDENCE"),
+            adversarial_case("ADV-ST-005", "READY", "RUNNING", "EXECUTION_STARTED",
+                "EXECUTOR", "REJECTED", "STALE_DEPENDENCY",
+                dependency_states={"P0-UPSTREAM-1": "STALE"}),
+            adversarial_case("ADV-ST-006", "AWAITING_REVIEW", "PASSED",
+                "REQUIRED_REVIEWS_APPROVED", "TECHNICAL_STATISTICAL_REVIEWER",
+                "REJECTED", "STALE_DEPENDENCY",
+                dependency_states={"P0-UPSTREAM-1": "STALE"}),
+            adversarial_case("ADV-ST-007", "SUPERSEDED", "RUNNING", "EXECUTION_STARTED",
+                "EXECUTOR", "REJECTED", "ILLEGAL_TRANSITION"),
+            adversarial_case("ADV-ST-008", "STALE", "PASSED", "REQUIRED_REVIEWS_APPROVED",
+                "TECHNICAL_STATISTICAL_REVIEWER", "REJECTED", "ILLEGAL_TRANSITION"),
+        ]}
+    write_yaml(VECTORS / "adversarial_state_transitions.yaml", adversarial)
+
+    manifest_path = P0 / "phase_0_execution_manifest.yaml"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["status"] = "ACTIVE_CORRECTION"
+    manifest["wave_a"]["state"] = "CORRECTION_REQUIRED"
+    manifest["rc0_status"] = "NOT_READY"
+    for task in manifest["tasks"]:
+        if task["task_id"] == "P0-SG3-MS1":
+            task["state"] = "CORRECTION_REQUIRED"
+            task["state_reason"] = (
+                "Independent review remains CORRECTION_REQUIRED; corrected candidate awaits signed re-review.")
+            for output_path in (
+                "00_project_definition_and_architecture/tests/test_vectors/adversarial_state_transitions.yaml",
+                "00_project_definition_and_architecture/reports/p0_sg3_ms1_corrective_action_report.json",
+                "00_project_definition_and_architecture/reports/task_state_validation_v2.json",
+                "00_project_definition_and_architecture/reviews/p0_sg3_ms1_independent_review_response.md",
+                "tests/unit/test_transition_event_schema.py",
+            ):
+                if output_path not in task["expected_outputs"]:
+                    task["expected_outputs"].append(output_path)
+    manifest_path.write_text(json.dumps(manifest, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

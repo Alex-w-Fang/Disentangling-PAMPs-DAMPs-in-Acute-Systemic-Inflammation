@@ -70,9 +70,9 @@ def task_contract(entry: dict[str, Any]) -> dict[str, Any]:
         "approval_role": (["RC_AUTHORITY"] if risk_class == "GATE_CRITICAL" else []),
         "retry_policy": {"maximum_attempts": 1, "retryable_errors": []},
         "checkpoint_policy": {"enabled": False, "boundaries": []},
-        "idempotency_key": f"{entry['task_id']}-contract-0.3.0", "resource_limits": {},
+        "idempotency_key": f"{entry['task_id']}-contract-0.3.1", "resource_limits": {},
         "security_classification": "INTERNAL", "status": entry["state"],
-        "artifact_version": "0.3.0",
+        "artifact_version": "0.3.1",
     }
 
 
@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     task_results = []
     for entry in manifest["tasks"]:
         request = signed(control, "service:codex", "codex-executor-ed25519-v1",
-            f"BOOTSTRAP-TASK-{entry['task_id']}-0.3.0",
+            f"BOOTSTRAP-TASK-{entry['task_id']}-0.3.1",
             {"operation": "REGISTER_TASK", "task": task_contract(entry)})
         result = control.register_task(request)
         task_results.append(result.to_dict())
@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
                 "materiality": "MATERIAL"}
             result = control.add_dependency(signed(
                 control, "service:codex", "codex-executor-ed25519-v1",
-                f"BOOTSTRAP-{edge_id}-0.3.0", {"operation": "ADD_DEPENDENCY", "edge": edge}))
+                f"BOOTSTRAP-{edge_id}-0.3.1", {"operation": "ADD_DEPENDENCY", "edge": edge}))
             edge_results.append(result.to_dict())
             if not result.allowed:
                 raise RuntimeError(f"Edge bootstrap failed: {edge_id} {result.to_dict()}")
@@ -133,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
             "provenance_record": {"producer_task": producer, "migration": "0.2-to-0.3"},
             "validation_procedure": {"type": "sha256_and_contract"},
             "retention_rule": "retain_all_gate_critical_versions",
-            "sensitivity_classification": "INTERNAL", "version": "0.3.0", "status": "DRAFT"}
+            "sensitivity_classification": "INTERNAL", "version": "0.3.1", "status": "DRAFT"}
         registered = control.register_artifact(signed(
             control, "service:codex", "codex-executor-ed25519-v1",
             f"BOOTSTRAP-ARTIFACT-{artifact_id}",
@@ -143,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
         validated = control.validate_artifact(signed(
             control, "system:audit", "audit-system-ed25519-v1",
             f"BOOTSTRAP-VALIDATE-{artifact_id}",
-            {"operation": "VALIDATE_ARTIFACT", "artifact_id": artifact_id, "version": "0.3.0"}))
+            {"operation": "VALIDATE_ARTIFACT", "artifact_id": artifact_id, "version": "0.3.1"}))
         if not validated.allowed:
             raise RuntimeError(f"Artifact validation failed: {artifact_id} {validated.to_dict()}")
         artifact_results.append({"artifact_id": artifact_id, "path": relative_path,
@@ -177,7 +177,9 @@ def main(argv: list[str] | None = None) -> int:
         "registered_task_count": len(task_results), "registered_edge_count": len(edge_results),
         "registered_validated_artifact_count": len(artifact_results),
         "source_commit": "bb7684c", "source_tag": "wave-a-ms1-v0.2-prehardening",
-        "wave_a_state": "AWAITING_REVIEW", "independent_review_status": "PENDING",
+        "wave_a_state": "CORRECTION_REQUIRED",
+        "corrected_candidate_state": "AWAITING_INDEPENDENT_REREVIEW",
+        "independent_review_status": "CORRECTION_REQUIRED_PENDING_REREVIEW",
         "generated_at": utcnow(), "real_biological_evidence_processed": False,
     }
     report_path = p0 / "reports" / "wave_a_bootstrap_report.json"

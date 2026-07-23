@@ -42,5 +42,12 @@
   "warnings": [
     "Automated PASS is not independent approval."
   ],
-  "failures": []
+  "failures": [],
+  "report_status": "INVALIDATED_BY_INDEPENDENT_REVIEW",
+  "superseded_by": "task_state_validation_v2.json",
+  "invalidation_reasons": [
+    "MISSING_IDENTITY_FAIL_OPEN",
+    "INVALID_STALENESS_PROPAGATION_TEST",
+    "EVENT_SCHEMA_NOT_EXECUTED"
+  ]
 }

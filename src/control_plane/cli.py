@@ -69,6 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
     transition.add_argument("requested_state")
     transition.add_argument("trigger")
     transition.add_argument("--expected-revision", type=int, required=True)
+    transition.add_argument("--expected-state", required=True)
     _add_signer(transition, "service:codex")
     fact = sub.add_parser("fact-record")
     fact.add_argument("task_id")
@@ -152,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
             return _emit(control.transition(_signed(control, args, {
                 "operation": "TRANSITION_TASK", "task_id": args.task_id,
                 "requested_state": args.requested_state, "trigger": args.trigger,
+                "expected_state": args.expected_state,
                 "expected_revision": args.expected_revision})))
         if args.command == "fact-record":
             return _emit(control.record_fact(_signed(control, args, {

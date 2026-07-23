@@ -28,7 +28,8 @@
       "minLength": 1
     },
     "task_id": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "transition_id": {
       "type": [
@@ -71,13 +72,15 @@
       ]
     },
     "trigger": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "actor": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
+        "asserted_role",
         "principal_id",
         "key_id",
         "roles",
@@ -87,6 +90,17 @@
         "id": {
           "type": "string",
           "minLength": 1
+        },
+        "asserted_role": {
+          "enum": [
+            "EXECUTOR",
+            "AUTOMATED_VALIDATOR",
+            "SCIENTIFIC_REVIEWER",
+            "TECHNICAL_STATISTICAL_REVIEWER",
+            "GOVERNANCE_SECURITY_REVIEWER",
+            "RC_AUTHORITY",
+            "SYSTEM_ORCHESTRATOR"
+          ]
         },
         "principal_id": {
           "type": "string",
@@ -121,22 +135,52 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "minLength": 1
     },
     "executor_principal_id": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "minLength": 1
     },
     "task_version": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "attempt_id": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "input_artifact_versions": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifact_id",
+              "version"
+            ],
+            "properties": {
+              "artifact_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
     },
     "decision": {
       "enum": [
@@ -145,7 +189,30 @@
       ]
     },
     "reason_code": {
-      "type": "string"
+      "enum": [
+        "OK",
+        "MISSING_ACTOR_ID",
+        "MISSING_EXECUTOR_ID",
+        "SELF_APPROVAL_PROHIBITED",
+        "UNAUTHORIZED_ROLE",
+        "UNVERIFIED_ACTOR_IDENTITY",
+        "UNKNOWN_CURRENT_STATE",
+        "UNKNOWN_REQUESTED_STATE",
+        "ILLEGAL_TRANSITION",
+        "INVALID_TRIGGER",
+        "MISSING_INVALIDATION_EVIDENCE",
+        "STALE_DEPENDENCY",
+        "DEPENDENCY_NOT_ACCEPTED",
+        "BLOCKING_CONDITION_PRESENT",
+        "MISSING_REQUIRED_CONDITION",
+        "MISSING_REQUIRED_ARTIFACT",
+        "MISSING_REQUIRED_REVIEW",
+        "MISSING_EVENT_RECORD",
+        "INVALID_EVENT_RECORD",
+        "UNKNOWN_TASK",
+        "CONCURRENT_STATE_MODIFICATION",
+        "AUDIT_EXPORT_PENDING"
+      ]
     },
     "idempotency_key": {
       "type": "string",
@@ -159,5 +226,36 @@
       "type": "string",
       "format": "date-time"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "trigger": {
+            "enum": [
+              "REQUIRED_REVIEWS_APPROVED",
+              "REQUIRED_REVIEWS_APPROVED_WITH_FLAGS",
+              "REVIEW_REQUIRES_CORRECTION",
+              "REVIEW_CONFIRMS_BLOCKING_FAILURE"
+            ]
+          }
+        },
+        "required": [
+          "trigger"
+        ]
+      },
+      "then": {
+        "properties": {
+          "executor_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "executor_principal_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
 }

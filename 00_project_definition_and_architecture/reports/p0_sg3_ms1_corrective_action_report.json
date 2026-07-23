@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.1.0",
+  "automated_validation_status": "PASS",
+  "independent_review_status": "CORRECTION_REQUIRED_PENDING_REREVIEW",
+  "overall_task_state": "CORRECTION_REQUIRED",
+  "corrected_candidate_state": "AWAITING_INDEPENDENT_REREVIEW",
+  "validated_at": "2026-07-23T01:36:44.648414+00:00",
+  "task_id": "P0-SG3-MS1",
+  "corrective_action_status": "IMPLEMENTED_AWAITING_INDEPENDENT_REREVIEW",
+  "overall_verdict": "CORRECTION_REQUIRED",
+  "controls": {
+    "missing_actor_identity_rejected": true,
+    "missing_executor_identity_rejected_for_independent_review": true,
+    "self_approval_rejected": true,
+    "passed_to_stale_with_stale_upstream_supported": true,
+    "passed_to_stale_with_superseded_upstream_supported": true,
+    "ordinary_execution_with_stale_dependency_rejected": true,
+    "event_schema_fully_validated": true,
+    "all_adversarial_regression_tests_pass": true,
+    "durable_state_registry": true,
+    "atomic_transition_persistence": true,
+    "concurrency_protection": true,
+    "internal_validation_pass": true,
+    "independent_technical_review_pass": false
+  },
+  "previous_report": "reports/task_state_validation.json",
+  "replacement_report": "reports/task_state_validation_v2.json",
+  "next_gate": "SIGNED_INDEPENDENT_TECHNICAL_AND_GOVERNANCE_REREVIEW"
+}

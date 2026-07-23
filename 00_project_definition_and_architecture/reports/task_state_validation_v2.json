@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.1.0",
+  "automated_validation_status": "PASS",
+  "independent_review_status": "CORRECTION_REQUIRED_PENDING_REREVIEW",
+  "overall_task_state": "CORRECTION_REQUIRED",
+  "corrected_candidate_state": "AWAITING_INDEPENDENT_REREVIEW",
+  "validated_at": "2026-07-23T01:36:44.648414+00:00",
+  "artifact_id": "P0-SG3-MS1-A6",
+  "producer_task": "P0-SG3-MS1",
+  "validator_version": "3.1.0",
+  "engine_version": "3.1.0",
+  "state_count": 13,
+  "transition_count": 34,
+  "legal_transition_tests": {
+    "total": 34,
+    "passed": 34,
+    "failed": 0,
+    "failures": []
+  },
+  "illegal_transition_tests": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "failures": []
+  },
+  "adversarial_transition_tests": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "failures": []
+  },
+  "event_schema_validation": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "failures": []
+  },
+  "unit_tests": {
+    "status": "PASS",
+    "test_count": 28,
+    "return_code": 0
+  },
+  "integration_tests": {
+    "status": "PASS",
+    "test_count": 10,
+    "return_code": 0
+  },
+  "adversarial_assertions": {
+    "missing_identity_rejected": true,
+    "missing_executor_identity_rejected": true,
+    "same_principal_self_approval_rejected": true,
+    "real_stale_upstream_allows_invalidation": true,
+    "superseded_upstream_allows_invalidation": true,
+    "no_evidence_invalidation_rejected": true,
+    "caller_asserted_evidence_removed": true,
+    "atomic_revision_conflict_enforced": true,
+    "generated_event_schema_validated": true
+  },
+  "previous_report": {
+    "path": "reports/task_state_validation.json",
+    "status": "INVALIDATED_BY_INDEPENDENT_REVIEW",
+    "reason": [
+      "MISSING_IDENTITY_FAIL_OPEN",
+      "INVALID_STALENESS_PROPAGATION_TEST",
+      "EVENT_SCHEMA_NOT_EXECUTED"
+    ]
+  },
+  "overall_verdict": "CORRECTION_REQUIRED",
+  "warnings": [
+    "Automated PASS is not independent approval; signed re-review is required."
+  ],
+  "failures": []
+}

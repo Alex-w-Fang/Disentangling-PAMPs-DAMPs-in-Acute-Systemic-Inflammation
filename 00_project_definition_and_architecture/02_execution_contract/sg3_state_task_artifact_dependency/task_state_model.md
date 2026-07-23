@@ -1,10 +1,11 @@
-# Task-state model v3.0.0
+# Task-state model v3.1.0
 
 ## Authority and completion state
 
-This document explains `task_state_model.yaml`; the YAML model and transactional service are executable
-authority. All thirteen states and thirty-four declared transitions validate automatically. The implementation
-remains `AWAITING_REVIEW`: automated PASS cannot replace signed independent technical/governance review.
+This document explains `task_state_model.yaml`. The pure state-machine class evaluates only trusted,
+registry-derived context; it does not accept public caller assertions. The transactional service verifies
+signatures, roles, task state, artifacts, dependencies, reviews, and revision before invoking the evaluator.
+The overall verdict remains `CORRECTION_REQUIRED` until signed independent technical/governance re-review.
 
 ## States
 
@@ -46,9 +47,10 @@ dependencies, current artifact bytes and checksums, facts, blockers, and signed 
 evaluates the declared edge. Unknown edges, missing identity, stale execution inputs, caller-asserted evidence,
 same-principal approval, revision conflicts, and incomplete event context fail closed with stable reason codes.
 
-`PASSED -> STALE` is an invalidation transition, so a genuinely stale or superseded upstream dependency is
-evidence for that transition rather than a blocker. Dependency-currency blockers continue to apply to readiness,
-execution, review passage, and rerun transitions.
+`PASSED -> STALE` and `PASSED_WITH_FLAGS -> STALE` require a genuinely stale/superseded upstream or a
+verified invalidation, supersession, version-change, or checksum-change record. A merely `PASSED` upstream
+without verified change evidence is rejected as `MISSING_INVALIDATION_EVIDENCE`. Dependency-currency blockers
+continue to apply to readiness, execution, review passage, and rerun transitions.
 
 ## Identity separation
 

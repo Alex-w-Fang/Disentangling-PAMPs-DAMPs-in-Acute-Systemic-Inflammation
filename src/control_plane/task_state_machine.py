@@ -12,6 +12,12 @@ from .errors import Decision
 
 ACCEPTED_DEPENDENCY_STATES = {"PASSED", "PASSED_WITH_FLAGS"}
 STALE_DEPENDENCY_STATES = {"STALE", "SUPERSEDED"}
+VERIFIED_INVALIDATION_EVIDENCE = {
+    "VALID_INVALIDATION_EVENT",
+    "VALID_SUPERSESSION_RECORD",
+    "UPSTREAM_VERSION_CHANGED",
+    "UPSTREAM_CHECKSUM_CHANGED",
+}
 REQUIRED_EVENT_CONTEXT_FIELDS = {
     "event_id",
     "attempt_id",
@@ -33,6 +39,7 @@ class TransitionContext:
     artifact_types: frozenset[str]
     review_events: frozenset[str]
     dependency_states: Mapping[str, str]
+    invalidation_evidence: frozenset[str] = field(default_factory=frozenset)
     blockers: frozenset[str] = field(default_factory=frozenset)
     executor_actor_id: str | None = None
     executor_principal_id: str | None = None
@@ -42,7 +49,7 @@ class TransitionContext:
 class TaskStateMachine:
     """Evaluate a transition after the service resolves all trusted evidence."""
 
-    validator_version = "3.0.0"
+    validator_version = "3.1.0"
 
     def __init__(self, model: Mapping[str, Any]):
         self.model = dict(model)
@@ -59,10 +66,16 @@ class TaskStateMachine:
             return cls(json.load(handle))
 
     def evaluate(self, context: TransitionContext) -> Decision:
-        if not context.actor_id or not context.actor_principal_id:
+        if not context.actor_id:
             return Decision.rejected(
-                "MISSING_ACTOR_IDENTITY",
-                "A verified actor and principal identity are required",
+                "MISSING_ACTOR_ID",
+                "A nonempty authenticated actor identifier is required",
+                object_id=context.task_id,
+            )
+        if not context.actor_principal_id:
+            return Decision.rejected(
+                "UNVERIFIED_ACTOR_IDENTITY",
+                "The actor is not bound to a verified principal",
                 object_id=context.task_id,
             )
         if context.current_state not in self.states:
@@ -87,18 +100,42 @@ class TaskStateMachine:
         valid_actor_roles = context.actor_roles & self.roles
         allowed_roles = set(transition["allowed_roles"])
         if not valid_actor_roles.intersection(allowed_roles):
-            return self._reject("ROLE_NOT_ALLOWED", context, transition_id)
+            return self._reject("UNAUTHORIZED_ROLE", context, transition_id)
 
         if transition["transition_class"] == "REVIEW_DECISION":
-            if not context.executor_actor_id or not context.executor_principal_id:
-                return self._reject("MISSING_EXECUTOR_IDENTITY", context, transition_id)
+            if not context.executor_actor_id:
+                return self._reject("MISSING_EXECUTOR_ID", context, transition_id)
+            if not context.executor_principal_id:
+                return self._reject("UNVERIFIED_ACTOR_IDENTITY", context, transition_id)
             if context.actor_principal_id == context.executor_principal_id:
                 return self._reject("SELF_APPROVAL_PROHIBITED", context, transition_id)
 
         dependency_values = set(context.dependency_states.values())
-        dependency_currency_is_required = bool(
-            {"dependencies_satisfied", "inputs_current"}
-            & set(transition["required_conditions"])
+        invalidation_transition = (
+            context.requested_state == "STALE"
+            and context.trigger == "DEPENDENCY_INVALIDATED"
+        )
+        if invalidation_transition:
+            invalidating_dependencies = {
+                dependency_id
+                for dependency_id, state in context.dependency_states.items()
+                if state in STALE_DEPENDENCY_STATES
+            }
+            verified_evidence = (
+                context.invalidation_evidence & VERIFIED_INVALIDATION_EVIDENCE
+            )
+            if not invalidating_dependencies and not verified_evidence:
+                return Decision.rejected(
+                    "MISSING_INVALIDATION_EVIDENCE",
+                    "Staleness requires an invalidated dependency or verified change record",
+                    object_id=context.task_id,
+                    transition_id=transition_id,
+                )
+        dependency_currency_is_required = (
+            not invalidation_transition
+            and context.requested_state in {
+                "READY", "RUNNING", "AWAITING_REVIEW", "PASSED", "PASSED_WITH_FLAGS"
+            }
         )
         if dependency_currency_is_required:
             stale = sorted(

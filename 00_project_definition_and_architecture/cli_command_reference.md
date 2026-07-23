@@ -26,7 +26,7 @@ DPAPI-protected Ed25519 keys outside the repository, and registers `person:27fan
 
 ```text
 workflow task-register TASK.yaml
-workflow transition TASK_ID REQUESTED_STATE TRIGGER --expected-revision N
+workflow transition TASK_ID REQUESTED_STATE TRIGGER --expected-state STATE --expected-revision N
 workflow fact-record TASK_ID FACT_NAME [--value true|false]
 workflow review TASK|ARTIFACT|WAVE SUBJECT_ID EVENT VERDICT ROLE --rationale TEXT
 ```

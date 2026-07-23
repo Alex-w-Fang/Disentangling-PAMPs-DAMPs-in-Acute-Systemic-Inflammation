@@ -20,6 +20,10 @@ class TaskStateMachineTests(unittest.TestCase):
 
     @staticmethod
     def context(transition, **overrides):
+        dependency_states = {"TASK:UPSTREAM": "PASSED"}
+        if (transition["to_state"] == "STALE"
+                and transition["trigger"] == "DEPENDENCY_INVALIDATED"):
+            dependency_states = {"TASK:UPSTREAM": "STALE"}
         values = {
             "task_id": "SYN-TASK-001",
             "current_state": transition["from_state"],
@@ -31,7 +35,8 @@ class TaskStateMachineTests(unittest.TestCase):
             "facts": frozenset(transition["required_conditions"]),
             "artifact_types": frozenset(transition["required_artifacts"]),
             "review_events": frozenset(transition["required_review_events"]),
-            "dependency_states": {"TASK:UPSTREAM": "PASSED"},
+            "dependency_states": dependency_states,
+            "invalidation_evidence": frozenset(),
             "executor_actor_id": "executor-1",
             "executor_principal_id": "principal-executor",
             "event_context": {"event_id": "E1", "attempt_id": "A1",
@@ -50,7 +55,25 @@ class TaskStateMachineTests(unittest.TestCase):
         transition = next(x for x in self.model["transitions"] if x["transition_id"] == "T017")
         result = self.machine.evaluate(self.context(
             transition, actor_id="", actor_principal_id=""))
-        self.assertEqual(result.reason_code, "MISSING_ACTOR_IDENTITY")
+        self.assertEqual(result.reason_code, "MISSING_ACTOR_ID")
+
+    def test_unverified_principal_fails_closed(self):
+        transition = next(x for x in self.model["transitions"] if x["transition_id"] == "T017")
+        result = self.machine.evaluate(self.context(
+            transition, actor_principal_id=""))
+        self.assertEqual(result.reason_code, "UNVERIFIED_ACTOR_IDENTITY")
+
+    def test_missing_executor_identity_is_rejected(self):
+        transition = next(x for x in self.model["transitions"] if x["transition_id"] == "T017")
+        result = self.machine.evaluate(self.context(
+            transition, executor_actor_id=None, executor_principal_id=None))
+        self.assertEqual(result.reason_code, "MISSING_EXECUTOR_ID")
+
+    def test_unauthorized_role_is_rejected(self):
+        transition = next(x for x in self.model["transitions"] if x["transition_id"] == "T017")
+        result = self.machine.evaluate(self.context(
+            transition, actor_roles=frozenset(["EXECUTOR"])))
+        self.assertEqual(result.reason_code, "UNAUTHORIZED_ROLE")
 
     def test_same_principal_review_is_rejected(self):
         transition = next(x for x in self.model["transitions"] if x["transition_id"] == "T017")
@@ -64,8 +87,40 @@ class TaskStateMachineTests(unittest.TestCase):
             transition, dependency_states={"ARTIFACT:UPSTREAM": "STALE"}))
         self.assertTrue(result.allowed, result.to_dict())
 
+    def test_superseded_upstream_permits_passed_to_stale(self):
+        transition = next(x for x in self.model["transitions"] if x["transition_id"] == "T025")
+        result = self.machine.evaluate(self.context(
+            transition, dependency_states={"ARTIFACT:UPSTREAM": "SUPERSEDED"}))
+        self.assertTrue(result.allowed, result.to_dict())
+
+    def test_flagged_pass_with_invalidated_upstream_becomes_stale(self):
+        transition = next(x for x in self.model["transitions"] if x["transition_id"] == "T027")
+        result = self.machine.evaluate(self.context(
+            transition, dependency_states={"ARTIFACT:UPSTREAM": "STALE"}))
+        self.assertTrue(result.allowed, result.to_dict())
+
+    def test_passed_to_stale_without_evidence_is_rejected(self):
+        transition = next(x for x in self.model["transitions"] if x["transition_id"] == "T025")
+        result = self.machine.evaluate(self.context(
+            transition, dependency_states={"ARTIFACT:UPSTREAM": "PASSED"}))
+        self.assertEqual(result.reason_code, "MISSING_INVALIDATION_EVIDENCE")
+
+    def test_verified_change_record_can_support_invalidation(self):
+        transition = next(x for x in self.model["transitions"] if x["transition_id"] == "T025")
+        result = self.machine.evaluate(self.context(
+            transition,
+            dependency_states={"ARTIFACT:UPSTREAM": "PASSED"},
+            invalidation_evidence=frozenset(["UPSTREAM_CHECKSUM_CHANGED"])))
+        self.assertTrue(result.allowed, result.to_dict())
+
     def test_stale_upstream_blocks_execution(self):
         transition = next(x for x in self.model["transitions"] if x["transition_id"] == "T006")
+        result = self.machine.evaluate(self.context(
+            transition, dependency_states={"ARTIFACT:UPSTREAM": "STALE"}))
+        self.assertEqual(result.reason_code, "STALE_DEPENDENCY")
+
+    def test_stale_upstream_blocks_review_passage(self):
+        transition = next(x for x in self.model["transitions"] if x["transition_id"] == "T017")
         result = self.machine.evaluate(self.context(
             transition, dependency_states={"ARTIFACT:UPSTREAM": "STALE"}))
         self.assertEqual(result.reason_code, "STALE_DEPENDENCY")

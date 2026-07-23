@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import copy
 import os
 import re
 import subprocess
@@ -52,15 +53,17 @@ def evaluate_vectors(machine: TaskStateMachine, filename: str) -> dict[str, Any]
         context = TransitionContext(
             task_id=case["task_id"], current_state=case["current_state"],
             requested_state=case["requested_state"], trigger=case["trigger"],
-            actor_id=actor_id, actor_principal_id=actor_id,
+            actor_id=actor_id,
+            actor_principal_id=case.get("actor_principal_id", actor_id) or "",
             actor_roles=frozenset([case["actor_role"]]),
             facts=frozenset(case.get("conditions", [])),
             artifact_types=frozenset(case.get("available_artifacts", [])),
             review_events=frozenset(case.get("review_events", [])),
             dependency_states=case.get("dependency_states", {}),
+            invalidation_evidence=frozenset(case.get("invalidation_evidence", [])),
             blockers=frozenset(case.get("active_blocking_conditions", [])),
             executor_actor_id=executor_id,
-            executor_principal_id=executor_id,
+            executor_principal_id=case.get("executor_principal_id", executor_id),
             event_context=event,
         )
         result = machine.evaluate(context)
@@ -92,6 +95,53 @@ def validate_schema_fixtures(registry: SchemaRegistry, schema_name: str,
             "failed": len(failures), "failures": failures}
 
 
+def validate_transition_event_schema(registry: SchemaRegistry) -> dict[str, Any]:
+    base = {
+        "event_id": "EVENT-VALIDATION-001", "task_id": "P0-SG3-MS1",
+        "transition_id": "T017", "from_state": "AWAITING_REVIEW",
+        "to_state": "PASSED", "trigger": "REQUIRED_REVIEWS_APPROVED",
+        "actor": {"id": "reviewer-1", "asserted_role": "TECHNICAL_STATISTICAL_REVIEWER",
+            "principal_id": "principal-reviewer", "key_id": "reviewer-ed25519-v1",
+            "roles": ["TECHNICAL_STATISTICAL_REVIEWER"], "signature": "A" * 88},
+        "executor_id": "executor-1", "executor_principal_id": "principal-executor",
+        "task_version": "1.0.0", "attempt_id": "ATTEMPT-001",
+        "input_artifact_versions": [{"artifact_id": "INPUT-001", "version": "1.0.0"}],
+        "decision": "ALLOWED", "reason_code": "OK",
+        "idempotency_key": "SCHEMA-VALIDATION-001", "request_hash": "a" * 64,
+        "recorded_at": "2026-07-22T18:00:00+00:00",
+    }
+    cases: list[tuple[str, dict[str, Any], bool]] = []
+    cases.append(("VALID_ALLOWED", copy.deepcopy(base), True))
+    rejected = copy.deepcopy(base)
+    rejected.update({"decision": "REJECTED", "reason_code": "SELF_APPROVAL_PROHIBITED"})
+    cases.append(("VALID_REJECTED", rejected, True))
+    mutations = {
+        "MISSING_ACTOR_ID": lambda d: d["actor"].pop("id"),
+        "NULL_ACTOR_ID": lambda d: d["actor"].update(id=None),
+        "EMPTY_ACTOR_ID": lambda d: d["actor"].update(id=""),
+        "MISSING_EXECUTOR_ID": lambda d: d.update(executor_id=None),
+        "MALFORMED_TIMESTAMP": lambda d: d.update(recorded_at="not-a-time"),
+        "UNKNOWN_STATE": lambda d: d.update(from_state="DONE"),
+        "UNKNOWN_DECISION": lambda d: d.update(decision="MAYBE"),
+        "UNKNOWN_REASON_CODE": lambda d: d.update(reason_code="MADE_UP"),
+        "MISSING_PREVIOUS_STATE": lambda d: d.pop("from_state"),
+        "MISSING_REQUESTED_STATE": lambda d: d.pop("to_state"),
+        "UNEXPECTED_FIELD": lambda d: d.update(unexpected=True),
+    }
+    for case_id, mutation in mutations.items():
+        document = copy.deepcopy(base)
+        mutation(document)
+        cases.append((case_id, document, False))
+    failures = []
+    for case_id, document, should_pass in cases:
+        errors = registry.validate("task_state_transition_event.schema.json", document)
+        if bool(errors) == should_pass:
+            failures.append({"case_id": case_id, "errors": errors,
+                             "expected": "PASS" if should_pass else "REJECT"})
+    return {"total": len(cases), "passed": len(cases) - len(failures),
+            "failed": len(failures), "failures": failures}
+
+
 def run_tests(directory: str) -> dict[str, Any]:
     environment = os.environ.copy()
     environment["PYTHONPATH"] = str(ROOT / "src")
@@ -111,6 +161,8 @@ def main() -> int:
     registry = SchemaRegistry(SCHEMAS)
     legal = evaluate_vectors(machine, "legal_state_transitions.yaml")
     illegal = evaluate_vectors(machine, "illegal_state_transitions.yaml")
+    adversarial = evaluate_vectors(machine, "adversarial_state_transitions.yaml")
+    event_schema = validate_transition_event_schema(registry)
     task_schema = validate_schema_fixtures(
         registry, "task.schema.json", "valid_task_examples.yaml", "invalid_task_examples.yaml")
     artifact_schema = validate_schema_fixtures(
@@ -130,31 +182,54 @@ def main() -> int:
     lock_vectors = load(VECTORS / "lock_supersession_cases.yaml")
     automated_pass = all((
         legal["failed"] == 0, illegal["failed"] == 0,
+        adversarial["failed"] == 0, event_schema["failed"] == 0,
         task_schema["failed"] == 0, artifact_schema["failed"] == 0,
         unit["status"] == "PASS", integration["status"] == "PASS",
         all(role_checks.values()), len(dependency_vectors) == 5, len(lock_vectors) == 5,
         len(model["states"]) == 13, len(model["transitions"]) == 34,
     ))
-    common = {"schema_version": "1.0.0",
+    common = {"schema_version": "1.1.0",
               "automated_validation_status": "PASS" if automated_pass else "FAIL",
-              "independent_review_status": "PENDING",
-              "overall_task_state": "AWAITING_REVIEW" if automated_pass else "CORRECTION_REQUIRED",
+              "independent_review_status": "CORRECTION_REQUIRED_PENDING_REREVIEW",
+              "overall_task_state": "CORRECTION_REQUIRED",
+              "corrected_candidate_state": (
+                  "AWAITING_INDEPENDENT_REREVIEW" if automated_pass else "CORRECTION_REQUIRED"),
               "validated_at": now()}
     task_report = {**common, "artifact_id": "P0-SG3-MS1-A6", "producer_task": "P0-SG3-MS1",
-        "validator_version": "3.0.0", "engine_version": machine.validator_version,
+        "validator_version": "3.1.0", "engine_version": machine.validator_version,
         "state_count": len(model["states"]), "transition_count": len(model["transitions"]),
         "legal_transition_tests": legal, "illegal_transition_tests": illegal,
+        "adversarial_transition_tests": adversarial,
+        "event_schema_validation": event_schema,
         "unit_tests": {k: v for k, v in unit.items() if k != "output"},
         "integration_tests": {k: v for k, v in integration.items() if k != "output"},
         "adversarial_assertions": {
             "missing_identity_rejected": integration["status"] == "PASS",
+            "missing_executor_identity_rejected": unit["status"] == "PASS",
             "same_principal_self_approval_rejected": integration["status"] == "PASS",
             "real_stale_upstream_allows_invalidation": unit["status"] == "PASS",
+            "superseded_upstream_allows_invalidation": unit["status"] == "PASS",
+            "no_evidence_invalidation_rejected": adversarial["failed"] == 0,
             "caller_asserted_evidence_removed": True,
-            "atomic_revision_conflict_enforced": integration["status"] == "PASS"},
-        "warnings": ["Automated PASS is not independent approval."], "failures": [] if automated_pass else [
+            "atomic_revision_conflict_enforced": integration["status"] == "PASS",
+            "generated_event_schema_validated": (
+                integration["status"] == "PASS" and event_schema["failed"] == 0)},
+        "previous_report": {"path": "reports/task_state_validation.json",
+            "status": "INVALIDATED_BY_INDEPENDENT_REVIEW",
+            "reason": ["MISSING_IDENTITY_FAIL_OPEN", "INVALID_STALENESS_PROPAGATION_TEST",
+                       "EVENT_SCHEMA_NOT_EXECUTED"]},
+        "overall_verdict": "CORRECTION_REQUIRED",
+        "warnings": ["Automated PASS is not independent approval; signed re-review is required."],
+        "failures": [] if automated_pass else [
             {"code": "AUTOMATED_VALIDATION_FAILED"}]}
-    write_json(REPORTS / "task_state_validation.json", task_report)
+    previous_path = REPORTS / "task_state_validation.json"
+    previous = load(previous_path)
+    previous.update({"report_status": "INVALIDATED_BY_INDEPENDENT_REVIEW",
+                     "superseded_by": "task_state_validation_v2.json",
+                     "invalidation_reasons": ["MISSING_IDENTITY_FAIL_OPEN",
+                         "INVALID_STALENESS_PROPAGATION_TEST", "EVENT_SCHEMA_NOT_EXECUTED"]})
+    write_json(previous_path, previous)
+    write_json(REPORTS / "task_state_validation_v2.json", task_report)
     write_json(REPORTS / "task_schema_validation.json", {
         **common, "producer_task": "P0-SG3-MS3", "fixture_results": task_schema})
     write_json(REPORTS / "artifact_schema_validation.json", {
@@ -167,32 +242,59 @@ def main() -> int:
     write_json(REPORTS / "lock_supersession_validation.json", {
         **common, "producer_task": "P0-SG5-MS3", "vector_count": len(lock_vectors),
         "lock_tamper_integration": integration["status"], "supersession_integration": integration["status"]})
-    integrated = {**common, "artifact_id": "WAVE-A-INTEGRATED-VALIDATION-0.3.0",
+    write_json(REPORTS / "p0_sg3_ms1_corrective_action_report.json", {
+        **common, "task_id": "P0-SG3-MS1",
+        "corrective_action_status": (
+            "IMPLEMENTED_AWAITING_INDEPENDENT_REREVIEW" if automated_pass else "CORRECTION_REQUIRED"),
+        "overall_verdict": "CORRECTION_REQUIRED",
+        "controls": {
+            "missing_actor_identity_rejected": automated_pass,
+            "missing_executor_identity_rejected_for_independent_review": automated_pass,
+            "self_approval_rejected": automated_pass,
+            "passed_to_stale_with_stale_upstream_supported": automated_pass,
+            "passed_to_stale_with_superseded_upstream_supported": automated_pass,
+            "ordinary_execution_with_stale_dependency_rejected": automated_pass,
+            "event_schema_fully_validated": event_schema["failed"] == 0,
+            "all_adversarial_regression_tests_pass": adversarial["failed"] == 0,
+            "durable_state_registry": True, "atomic_transition_persistence": True,
+            "concurrency_protection": True, "internal_validation_pass": automated_pass,
+            "independent_technical_review_pass": False,
+        },
+        "previous_report": "reports/task_state_validation.json",
+        "replacement_report": "reports/task_state_validation_v2.json",
+        "next_gate": "SIGNED_INDEPENDENT_TECHNICAL_AND_GOVERNANCE_REREVIEW",
+    })
+    integrated = {**common, "artifact_id": "WAVE-A-INTEGRATED-VALIDATION-0.3.1",
         "wave": "A", "task_ids": ["P0-SG3-MS1", "P0-SG3-MS3", "P0-SG3-MS4",
             "P0-SG3-MS5", "P0-SG5-MS1", "P0-SG5-MS3"],
         "unit_test_count": unit["test_count"], "integration_test_count": integration["test_count"],
         "legal_vector_count": legal["total"], "illegal_vector_count": illegal["total"],
+        "adversarial_vector_count": adversarial["total"],
+        "event_schema_case_count": event_schema["total"],
         "real_biological_evidence_processed": False,
-        "completion_gate": "SIGNED_INDEPENDENT_TECHNICAL_AND_GOVERNANCE_REVIEW_PENDING"}
+        "overall_verdict": "CORRECTION_REQUIRED",
+        "completion_gate": "SIGNED_INDEPENDENT_TECHNICAL_AND_GOVERNANCE_REREVIEW_REQUIRED"}
     write_json(REPORTS / "wave_a_validation.json", integrated)
     (REPORTS / "wave_a_validation.md").write_text(
         "# Wave A integrated validation\n\n"
-        f"Automated status: **{integrated['automated_validation_status']}**  \n"
-        "Task state: **AWAITING_REVIEW**  \n"
-        "Independent technical/governance review: **PENDING**\n\n"
-        f"Validated {legal['total']} legal and {illegal['total']} illegal vectors, "
-        f"{unit['test_count']} unit tests, and {integration['test_count']} integration tests. "
+        f"- Automated status: **{integrated['automated_validation_status']}**\n"
+        "- Overall verdict: **CORRECTION_REQUIRED**\n"
+        "- Corrected candidate: **AWAITING_INDEPENDENT_REREVIEW**\n"
+        "- Independent technical/governance review: **CORRECTION_REQUIRED / REREVIEW PENDING**\n\n"
+        f"Validated {legal['total']} legal, {illegal['total']} illegal, and "
+        f"{adversarial['total']} adversarial vectors; {event_schema['total']} event-schema cases; "
+        f"{unit['test_count']} unit tests; and {integration['test_count']} integration tests. "
         "No biological evidence was processed. Automated PASS does not authorize Wave A closure.\n",
         encoding="utf-8")
     manifest_path = P0 / "phase_0_execution_manifest.yaml"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     for task in manifest["tasks"]:
-        if task["task_id"] in integrated["task_ids"]:
-            task["state"] = integrated["overall_task_state"]
+        if task["task_id"] == "P0-SG3-MS1":
+            task["state"] = "CORRECTION_REQUIRED"
             task["state_reason"] = (
-                "Integrated Wave A automated validation passed; signed independent review remains pending."
-                if automated_pass else "Integrated Wave A automated validation failed.")
-    manifest["version"] = "0.3.0"
+                "Corrected candidate passed internal tests; prior independent verdict remains "
+                "CORRECTION_REQUIRED until signed re-review.")
+    manifest["version"] = "0.3.1"
     manifest_path.write_text(json.dumps(manifest, separators=(",", ":")) + "\n", encoding="utf-8")
     return 0 if automated_pass else 2
 

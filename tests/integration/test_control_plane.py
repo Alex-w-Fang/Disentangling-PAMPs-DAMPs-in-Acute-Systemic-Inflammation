@@ -12,6 +12,7 @@ from pathlib import Path
 
 from control_plane.authority import SignedRequest
 from control_plane.service import ControlPlane
+from control_plane.validation import SchemaRegistry
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -113,14 +114,51 @@ class ControlPlaneIntegrationTests(unittest.TestCase):
         self.assertTrue(validated.allowed, validated.to_dict())
         return path
 
+    def transition_event(self, event_id: str) -> dict:
+        row = self.control.database.row(
+            "SELECT payload_json FROM events WHERE event_id=?", (event_id,)
+        )
+        self.assertIsNotNone(row)
+        payload = json.loads(row["payload_json"])
+        return payload["outcome_payload"]["transition_event"]
+
     def test_missing_identity_is_rejected_and_audited(self):
         request = SignedRequest("", "", "MISSING-ID", {
             "operation": "RECORD_REVIEW", "subject_kind": "TASK", "subject_id": "NOPE",
             "event_type": "required_reviews_approved", "verdict": "APPROVED",
             "role_name": "TECHNICAL_STATISTICAL_REVIEWER"}, "")
         result = self.control.record_review(request)
-        self.assertEqual(result.reason_code, "MISSING_ACTOR_IDENTITY")
+        self.assertEqual(result.reason_code, "MISSING_ACTOR_ID")
         self.assertIsNotNone(result.event_id)
+
+    def test_generated_allowed_and_rejected_transition_events_validate(self):
+        registry = SchemaRegistry(
+            self.root / "00_project_definition_and_architecture" / "schemas"
+        )
+        for suffix, actor, expected in (
+            ("ALLOW", "service:codex", "ALLOWED"),
+            ("REJECT", "system:audit", "REJECTED"),
+        ):
+            task_id = f"SYN-TASK-EVENT-{suffix}"
+            self.register_task(task_id, "DRAFT")
+            self.register_valid_artifact(
+                f"SYN-ART-EVENT-{suffix}", "task_contract", task_id,
+                f"synthetic/{suffix.lower()}-task-contract.json",
+            )
+            result = self.control.transition(self.sign(actor, {
+                "operation": "TRANSITION_TASK",
+                "task_id": task_id,
+                "requested_state": "NOT_READY",
+                "trigger": "TASK_CONTRACT_REGISTERED",
+                "expected_state": "DRAFT",
+                "expected_revision": 0,
+            }))
+            self.assertEqual(result.decision, expected, result.to_dict())
+            document = self.transition_event(result.event_id)
+            self.assertEqual(
+                registry.validate("task_state_transition_event.schema.json", document),
+                [],
+            )
 
     def test_same_principal_cannot_review_own_task(self):
         self.register_task("SYN-TASK-SELF", "AWAITING_REVIEW")
@@ -146,7 +184,7 @@ class ControlPlaneIntegrationTests(unittest.TestCase):
         conflict = self.control.register_task(changed)
         self.assertEqual(conflict.reason_code, "IDEMPOTENCY_CONFLICT")
 
-    def test_concurrent_transition_uses_expected_revision(self):
+    def test_concurrent_transition_uses_expected_state_and_revision(self):
         self.register_task("SYN-TASK-RACE", "READY")
         self.register_valid_artifact("SYN-ART-CONTRACT", "task_contract", "SYN-TASK-RACE",
                                      "synthetic/task_contract.json")
@@ -160,6 +198,7 @@ class ControlPlaneIntegrationTests(unittest.TestCase):
             results.append(self.control.transition(self.sign("service:codex", {
                 "operation": "TRANSITION_TASK", "task_id": "SYN-TASK-RACE",
                 "requested_state": "RUNNING", "trigger": "EXECUTION_STARTED",
+                "expected_state": "READY",
                 "expected_revision": 0}, idempotency=f"RACE-{index}")))
 
         threads = [threading.Thread(target=run, args=(index,)) for index in range(2)]
@@ -168,7 +207,7 @@ class ControlPlaneIntegrationTests(unittest.TestCase):
         for thread in threads:
             thread.join()
         self.assertEqual(sum(result.allowed for result in results), 1)
-        self.assertIn("REVISION_CONFLICT", {result.reason_code for result in results})
+        self.assertIn("CONCURRENT_STATE_MODIFICATION", {result.reason_code for result in results})
 
     def add_edge(self, edge_id: str, source_kind: str, source_id: str,
                  target_kind: str, target_id: str, edge_type: str,

@@ -3,7 +3,7 @@
   "source_commit": "bb7684c",
   "source_tag": "wave-a-ms1-v0.2-prehardening",
   "source_status": "CORRECTION_REQUIRED",
-  "replacement_version": "0.3.0",
+  "replacement_version": "0.3.1",
   "supersession_status": "PENDING_REPLACEMENT_REVIEW",
   "reason": "Adversarial review found fail-open identity and invalidation behavior."
 }

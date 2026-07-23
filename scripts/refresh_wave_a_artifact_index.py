@@ -30,12 +30,12 @@ def main() -> int:
             "artifact_id": f"WAVE-A-FILE-{len(artifacts)+1:04d}",
             "artifact_type": "project_file", "path": relative,
             "content_checksum": digest(path), "checksum_algorithm": "SHA-256",
-            "version": "0.3.0", "status": "CURRENT_UNLESS_SUPERSEDED_IN_CONTROL_PLANE",
+            "version": "0.3.1", "status": "CURRENT_UNLESS_SUPERSEDED_IN_CONTROL_PLANE",
             "sensitivity_classification": "INTERNAL_PROJECT_METADATA",
         })
     payload = {
         "artifact_id": "P0-ORCH-A3", "artifact_type": "phase_artifact_index",
-        "schema_version": "1.0.0", "phase": "P0", "version": "0.3.0",
+        "schema_version": "1.0.0", "phase": "P0", "version": "0.3.1",
         "status": "ACTIVE_AWAITING_REVIEW", "generated_at": datetime.now(timezone.utc).isoformat(),
         "index_scope": "All v0.3 project files except runtime DB, private keys, Git internals, caches, and this self-index.",
         "artifact_count": len(artifacts), "self_checksum_policy": "INDEX_EXCLUDED_TO_AVOID_RECURSION",

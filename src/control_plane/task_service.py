@@ -119,7 +119,7 @@ class TaskOperations:
             assert identity is not None
             if not self._has_role(identity, {"EXECUTOR", "SYSTEM_ORCHESTRATOR"}):
                 decision = Decision.rejected(
-                    "ROLE_NOT_ALLOWED", "Only an executor or orchestrator may register tasks"
+                    "UNAUTHORIZED_ROLE", "Only an executor or orchestrator may register tasks"
                 )
                 return self.authority.append_outcome(
                     connection,
@@ -279,7 +279,7 @@ class TaskOperations:
                 "RC_AUTHORITY",
             }:
                 decision = Decision.rejected(
-                    "ROLE_NOT_ALLOWED", "The signature does not hold the declared review role"
+                    "UNAUTHORIZED_ROLE", "The signature does not hold the declared review role"
                 )
                 return self.authority.append_outcome(
                     connection,
@@ -478,6 +478,7 @@ class TaskOperations:
             artifact_types=frozenset(artifact_types),
             review_events=frozenset(review_events),
             dependency_states=dependency_states,
+            invalidation_evidence=frozenset(),
             blockers=blockers,
             executor_actor_id=task["executor_actor_id"],
             executor_principal_id=executor_principal,
@@ -489,6 +490,55 @@ class TaskOperations:
             },
         )
 
+    def _transition_event_document(
+        self,
+        context: TransitionContext,
+        identity: IdentityContext,
+        request: SignedRequest,
+        decision: Decision,
+    ) -> dict[str, Any]:
+        transition = next(
+            (
+                item
+                for item in self.machine.transitions
+                if item["transition_id"] == decision.transition_id
+            ),
+            None,
+        )
+        eligible_roles = (
+            sorted(identity.roles.intersection(transition["allowed_roles"]))
+            if transition
+            else sorted(identity.roles)
+        )
+        represented_roles = eligible_roles or sorted(identity.roles)
+        asserted_role = represented_roles[0] if represented_roles else "SYSTEM_ORCHESTRATOR"
+        return {
+            "event_id": context.event_context["event_id"],
+            "task_id": context.task_id,
+            "transition_id": decision.transition_id,
+            "from_state": context.current_state,
+            "to_state": context.requested_state,
+            "trigger": context.trigger,
+            "actor": {
+                "id": identity.actor_id,
+                "asserted_role": asserted_role,
+                "principal_id": identity.principal_id,
+                "key_id": identity.key_id,
+                "roles": sorted(identity.roles),
+                "signature": request.signature,
+            },
+            "executor_id": context.executor_actor_id,
+            "executor_principal_id": context.executor_principal_id,
+            "task_version": context.event_context["task_version"],
+            "attempt_id": context.event_context["attempt_id"],
+            "input_artifact_versions": context.event_context["input_artifact_versions"],
+            "decision": decision.decision,
+            "reason_code": decision.reason_code,
+            "idempotency_key": request.idempotency_key,
+            "request_hash": request.request_hash,
+            "recorded_at": utcnow(),
+        }
+
     def transition(self, request: SignedRequest) -> Decision:
         task_id = request.payload.get("task_id")
         with self.database.transaction() as connection:
@@ -498,15 +548,17 @@ class TaskOperations:
             if response is not None:
                 return response
             assert identity is not None
+            context: TransitionContext | None = None
             task = connection.execute(
                 "SELECT * FROM tasks WHERE task_id=?", (task_id,)
             ).fetchone()
             if task is None:
                 decision = Decision.rejected("UNKNOWN_TASK", "Task is not registered")
-            elif request.payload.get("expected_revision") != task["revision"]:
+            elif (request.payload.get("expected_state") != task["state"]
+                    or request.payload.get("expected_revision") != task["revision"]):
                 decision = Decision.rejected(
-                    "REVISION_CONFLICT",
-                    "The task changed after the caller read it",
+                    "CONCURRENT_STATE_MODIFICATION",
+                    "The authoritative state or revision changed after the caller read it",
                     object_id=task_id,
                     revision=task["revision"],
                 )
@@ -525,6 +577,11 @@ class TaskOperations:
                         transition_id=decision.transition_id,
                     )
             if not decision.allowed:
+                event_payload = (
+                    {"transition_event": self._transition_event_document(
+                        context, identity, request, decision)}
+                    if context is not None else None
+                )
                 return self.authority.append_outcome(
                     connection,
                     request,
@@ -532,6 +589,7 @@ class TaskOperations:
                     event_type="TASK_TRANSITION",
                     object_kind="TASK",
                     object_id=task_id,
+                    payload=event_payload,
                 )
             new_revision = task["revision"] + 1
             executor_actor_id = task["executor_actor_id"]
@@ -554,7 +612,7 @@ class TaskOperations:
             )
             if connection.total_changes == 0:
                 decision = Decision.rejected(
-                    "REVISION_CONFLICT", "Concurrent state update was detected"
+                    "CONCURRENT_STATE_MODIFICATION", "Concurrent state update was detected"
                 )
             else:
                 decision = Decision.allowed_result(
@@ -575,7 +633,9 @@ class TaskOperations:
                     "artifact_types": sorted(context.artifact_types),
                     "review_events": sorted(context.review_events),
                     "dependency_states": dict(context.dependency_states),
-                }},
+                    "invalidation_evidence": sorted(context.invalidation_evidence),
+                }, "transition_event": self._transition_event_document(
+                    context, identity, request, decision)},
             )
 
     def status(self, task_id: str | None = None) -> list[dict[str, Any]]:

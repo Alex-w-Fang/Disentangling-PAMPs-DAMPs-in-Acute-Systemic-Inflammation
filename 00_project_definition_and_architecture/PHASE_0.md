@@ -2777,13 +2777,14 @@ Until P0-SG5-MS1 and P0-SG3-MS5 are accepted, MS1 may enforce provisional role i
 
 ---
 
-# 19. Wave A v0.3 executable authority implementation
+# 19. Wave A v0.3.1 corrective authority implementation
 
 ## Implementation status
 
-The coupled Wave A implementation was hardened on 2026-07-22 after adversarial review of v0.2.
-Automated validation passes, but every Wave A task remains `AWAITING_REVIEW` until signed independent
-technical and governance review is complete.
+The coupled Wave A implementation entered correction after adversarial review of v0.2 and a follow-up
+audit of v0.3. The v0.3.1 corrected candidate passes expanded internal validation, but the operative verdict
+remains `CORRECTION_REQUIRED` until signed independent technical and governance re-review is complete.
+RC0 remains `NOT_READY`.
 
 ## Authoritative execution model
 
@@ -2808,4 +2809,4 @@ makes the replacement current, and marks only material downstream descendants st
 
 The pre-hardening prototype is preserved in Git commit `bb7684c` and tag
 `wave-a-ms1-v0.2-prehardening`. Its self-reported automated PASS is retained as historical evidence but its
-implementation disposition is `CORRECTION_REQUIRED`. Formal supersession is pending signed review of v0.3.
+implementation disposition is `CORRECTION_REQUIRED`. Formal supersession is pending signed re-review of v0.3.1.
