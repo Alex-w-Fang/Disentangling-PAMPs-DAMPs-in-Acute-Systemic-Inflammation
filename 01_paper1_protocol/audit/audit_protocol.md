@@ -77,6 +77,8 @@ Not used in Paper 1: clinical-only databases with no expression data (e.g., MIMI
 
 **Hard rule:** do **not** call genotypes from public RNA-seq reads, even though raw reads contain them. It would re-identify participants who consented to expression research, not genetic analysis, and it breaks the ImmPort terms [12]. Genetic stratification of the host response becomes its own question (a Paper 2 candidate), using cohorts with consented genotype access.
 
+**Permitted RNA-level substitute (no individual genotypes):** in Step 3, flag every candidate marker gene with a strong whole-blood cis-eQTL in public *summary* statistics (eQTLGen [16]). These genes vary between people because of genotype, whatever the infection status, which makes them weak device markers. Prefer markers with low genetic variance. Even expression levels alone can predict individual genotypes [15], so expression-derived traits are only ever reported in aggregate.
+
 ### 1.6 Independence and duplicates
 - Record GSM-level IDs. GEO SuperSeries and re-deposited samples are merged into one cohort.
 - "Independent" means different patients, and different sites or research groups where possible.
@@ -232,3 +234,5 @@ The study is evaluated against PROBAST+AI [7]. This audit covers its *participan
 12. "User Agreement for the NIAID Immunology Database and Analysis Portal (ImmPort)." *ImmPort*, National Institute of Allergy and Infectious Diseases, docs.immport.org/home/agreement/. Accessed 30 Nov. 2026.
 13. "Data Access Requests." *dbGaP FAQs*, National Center for Biotechnology Information, dbgap.ncbi.nlm.nih.gov/FAQs/data-access-requests/. Accessed 30 Nov. 2026.
 14. Davenport, Emma E., et al. "Genomic Landscape of the Individual Host Response and Outcomes in Sepsis: A Prospective Cohort Study." *Lancet Respiratory Medicine*, vol. 4, no. 4, 2016, pp. 259–71. doi:10.1016/S2213-2600(16)00046-1.
+15. Schadt, Eric E., et al. "Bayesian Method to Predict Individual SNP Genotypes from Gene Expression Data." *Nature Genetics*, vol. 44, no. 5, 2012, pp. 603–08. PMID 22484626.
+16. Võsa, Urmo, et al. "Large-Scale cis- and trans-eQTL Analyses Identify Thousands of Genetic Loci and Polygenic Scores That Regulate Blood Gene Expression." *Nature Genetics*, vol. 53, no. 9, 2021, pp. 1300–10. PMID 34475573.
