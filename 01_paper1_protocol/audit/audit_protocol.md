@@ -100,6 +100,22 @@ During the audit, only series descriptions, sample metadata and linked publicati
 
 ---
 
+### 1.10 Deficiency log (separate document)
+Every gap is written to **`deficiency_log.csv`**, kept apart from the cohort register, so the register holds only what the data supports and the log holds everything it doesn't. One row per deficiency, scoped to the whole cohort or to listed GSMs.
+
+| Field | Values |
+|---|---|
+| `deficiency_type` | `MISSING` (field absent), `BELOW_STANDARD` (present but fails this protocol, e.g. a Tier C label or an unreported sampling window), `INCONSISTENT` (metadata contradicts the paper or itself, e.g. sample counts or a sex-check mismatch), `AMBIGUOUS` (can't tell which class or stratum a sample belongs to), `ACCESS_LIMITED` (exists but is controlled or held by the authors) |
+| `field` and `standard_ref` | The extraction-form column affected, and the protocol section it fails (e.g. `damage_anchor`, §3.1) |
+| `impact` | `BLOCKS_ELIGIBILITY`, `DOWNGRADES_TIER`, `LIMITS_AXIS` (excludes the cohort from the damage or severity axis only), `COVARIATE_ONLY` |
+| `remedy` | `AUTHOR_REQUEST`, `DERIVE` (recoverable from the paper or supplement, with the source cited), `ACCEPT_AS_LIMITATION`, `EXCLUDE` |
+| `status` | `OPEN`, `REQUESTED` (with date), `RESOLVED` (with source), `CLOSED_UNRESOLVED` |
+
+Rules:
+1. **Missing is not negative.** A missing viral test is not a negative viral test. No label or covariate is ever imputed. The sample is downgraded or excluded as the `impact` field says.
+2. **Author requests go out in batches, one per research group**, so every open `AUTHOR_REQUEST` row for that group goes in a single email. Requests unanswered after 30 days become `CLOSED_UNRESOLVED`.
+3. **The log feeds the paper:** open rows become the limitations section and the PROBAST+AI applicability judgments, and the summary counts go in `audit_report.md`.
+
 ## 2. Class protocols
 
 ### 2.1 Bacterial infection (planned primary)
@@ -215,6 +231,7 @@ Applied once the audit closes, before any expression download:
 |---|---|
 | `cohort_register.csv` | One row per cohort × class (columns in `cohort_extraction_template.csv`) |
 | `screening_log.csv` | Every record screened, with decision and reason code |
+| `deficiency_log.csv` | Every missing, sub-standard, inconsistent or access-limited item, with impact and remedy (section 1.10) |
 | `audit_report.md` | Verdict per class and axis, PRISMA-style flow counts, κ, confounding flags |
 | `validation_lock.yaml` | Locked validation cohorts, seed, hash |
 

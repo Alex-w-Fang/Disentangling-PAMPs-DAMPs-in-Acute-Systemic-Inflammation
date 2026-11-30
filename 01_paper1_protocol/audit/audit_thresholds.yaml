@@ -103,3 +103,11 @@ validation_lock:
   order: [same_cohort_contrast, differs_platform_or_site, random_seeded]
   expression_download_before_lock: prohibited
   permitted_pre_lock_expression_use: label_blind_duplicate_check
+
+deficiency_log:
+  file: deficiency_log.csv
+  types: [MISSING, BELOW_STANDARD, INCONSISTENT, AMBIGUOUS, ACCESS_LIMITED]
+  impacts: [BLOCKS_ELIGIBILITY, DOWNGRADES_TIER, LIMITS_AXIS, COVARIATE_ONLY]
+  remedies: [AUTHOR_REQUEST, DERIVE, ACCEPT_AS_LIMITATION, EXCLUDE]
+  imputation_of_labels_or_covariates: prohibited
+  author_request_timeout_days: 30
