@@ -15,6 +15,11 @@ cohort_eligibility:
   one_sample_per_patient: true
   challenge_studies_role: CHALLENGE
 
+access_tiers:
+  counted: [OPEN, LOGIN_AGREEMENT, AUTHOR_SHARED]
+  logged_not_counted: [INSTITUTIONAL_ONLY]   # role ACCESS_BLOCKED
+  record_commercial_use_terms: true
+
 label_tiers_counted: [A, B]
 
 class_verdicts:

@@ -17,15 +17,28 @@ This protocol fixes, **before any cohort is counted**, what counts as each class
 |---|---|
 | Each class (bacterial, viral, fungal, sterile) | `PRIMARY`, `SECONDARY`, or `NO_GO` |
 | Each axis (tissue damage, systemic severity) | `PRIMARY`, `NARROWED`, `SECONDARY`, or `NO_GO` |
-| Each cohort | `DISCOVERY`, `VALIDATION_LOCKED`, `CHALLENGE` (spectrum mismatch), `CATALOG_ONLY` (Paper 2/3), or `EXCLUDED` with a reason code |
+| Each cohort | `DISCOVERY`, `VALIDATION_LOCKED`, `CHALLENGE` (spectrum mismatch), `CATALOG_ONLY` (Paper 2/3), `ACCESS_BLOCKED`, or `EXCLUDED` with a reason code |
 
 ---
 
 ## 1. Rules for every class
 
-### 1.1 Sources
-- **Searched:** NCBI GEO and ArrayExpress/BioStudies, plus cohorts cited in the published signature papers [8, 9].
-- **Controlled-access** (dbGaP, EGA): logged but excluded unless access is obtained. dbGaP normally requires an institutional signing official, which an independent researcher may not have.
+### 1.1 Sources: what an independent researcher can actually use
+Every cohort records `access_tier` and `data_use_terms`. The device goal means **commercial-use terms matter now**, not after publication.
+
+| Tier | Source | Use in Paper 1 | Access for a solo researcher | Commercial / device caveat |
+|---|---|---|---|---|
+| **1. Open** | NCBI GEO (+ SRA raw reads) | Main search target | None needed | NCBI says it places no restrictions, but submitters may claim IP (check per series) [11] |
+| 1. Open | ArrayExpress / BioStudies (+ ENA) | Main search target | None needed | Check per study |
+| 1. Open | refine.bio, ARCHS4, recount3 | Uniformly *reprocessed* GEO/SRA data. Saves processing, but provenance must trace back to the original accession, which is what counts for independence | None needed | Inherits the source study's terms |
+| 1. Open | Journal supplements, Zenodo, figshare | Sample-level clinical metadata (severity, ISS) that GEO often lacks | None needed | Licence per deposit |
+| **2. Login + agreement** | ImmPort | Search target | Accept the user agreement at login [12] | No explicit commercial ban; no re-identification; redistribution only on equivalent terms [12] |
+| **3. Ask the authors** | Corresponding authors of eligible cohorts | **Main route to damage and severity anchors** missing from public metadata | Email request; some need a data-use agreement | Whatever the agreement says |
+| **4. Institutional only** | dbGaP, EGA, UK Biobank | Logged as `ACCESS_BLOCKED`, not counted | dbGaP needs a PI-rank applicant and an institutional Signing Official [13] | Some dbGaP studies limit use to research or not-for-profit |
+
+Discovery routes: (a) keyword searches of GEO and ArrayExpress per class (section 2); (b) PubMed literature searches for each class, checking each paper's data-availability statement; (c) cohorts cited in the published signature papers [8, 9].
+
+Not used in Paper 1: clinical-only databases with no expression data (e.g., MIMIC), and proteomics repositories (PRIDE; same-sample protein data belongs to Paper 5).
 
 ### 1.2 Cohort eligibility (all must hold)
 1. Human subjects.
@@ -204,3 +217,6 @@ The study is evaluated against PROBAST+AI [7]. This audit covers its *participan
 8. Sweeney, Timothy E., et al. "A Comprehensive Time-Course–Based Multicohort Analysis of Sepsis and Sterile Inflammation Reveals a Robust Diagnostic Gene Set." *Science Translational Medicine*, vol. 7, no. 287, 2015, 287ra71. PMID 25972003.
 9. Sweeney, Timothy E., et al. "A Community Approach to Mortality Prediction in Sepsis via Gene Expression Analysis." *Nature Communications*, vol. 9, 2018, p. 694. PMID 29449546.
 10. Xiao, Wenzhong, et al. "A Genomic Storm in Critically Injured Humans." *Journal of Experimental Medicine*, vol. 208, no. 13, 2011, pp. 2581–90. PMID 22110166.
+11. "GEO Disclaimer." *Gene Expression Omnibus*, National Center for Biotechnology Information, www.ncbi.nlm.nih.gov/geo/info/disclaimer.html. (Wording cited from memory: the site blocked automated retrieval on 30 Nov. 2026. Confirm in a browser before relying on it.)
+12. "User Agreement for the NIAID Immunology Database and Analysis Portal (ImmPort)." *ImmPort*, National Institute of Allergy and Infectious Diseases, docs.immport.org/home/agreement/. Accessed 30 Nov. 2026.
+13. "Data Access Requests." *dbGaP FAQs*, National Center for Biotechnology Information, dbgap.ncbi.nlm.nih.gov/FAQs/data-access-requests/. Accessed 30 Nov. 2026.
