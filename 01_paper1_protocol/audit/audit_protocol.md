@@ -64,7 +64,18 @@ Not used in Paper 1: clinical-only databases with no expression data (e.g., MIMI
 | **C** | Label inferred only from the series title or design | No |
 
 ### 1.5 Covariates to record for every sample (when available)
-Age, sex, site/country, platform, time from presentation or insult, prior antimicrobials (antibiotic/antiviral/antifungal), corticosteroids, immunosuppression (which routes the sample to Paper 2), vasopressors, and ICU status.
+**Clinical:** age, sex, site/country, platform, time from presentation or insult, prior antimicrobials (antibiotic/antiviral/antifungal), corticosteroids, immunosuppression (which routes the sample to Paper 2), vasopressors, and ICU status.
+
+**Host genetics.** Inherited variation shifts the host response itself: in sepsis, expression QTLs modulate key immune and metabolic response genes [14]. A genetic trait that differs between cohorts can therefore masquerade as a class difference. Record, per cohort:
+
+| Field | What to record | Use in Paper 1 |
+|---|---|---|
+| `genotype_available` | none / array / WGS / WES, plus the accession | Logged. Genotypes are almost always controlled-access, so expect `ACCESS_BLOCKED` |
+| `ancestry_reported` | Reported ancestry or race/ethnicity, and the population sampled | Covariate and stratum. Flags cohorts where ancestry and class are confounded (e.g., all viral cases from one country) |
+| `known_variants_reported` | Any immune-relevant variants the authors report (HLA type, known eQTLs) | Recorded only. Too sparse across cohorts to model |
+| `sex_check` | Reported sex versus sex inferred from expression (XIST and Y-chromosome genes) | QC: a mismatch flags a mislabeled or swapped sample |
+
+**Hard rule:** do **not** call genotypes from public RNA-seq reads, even though raw reads contain them. It would re-identify participants who consented to expression research, not genetic analysis, and it breaks the ImmPort terms [12]. Genetic stratification of the host response becomes its own question (a Paper 2 candidate), using cohorts with consented genotype access.
 
 ### 1.6 Independence and duplicates
 - Record GSM-level IDs. GEO SuperSeries and re-deposited samples are merged into one cohort.
@@ -220,3 +231,4 @@ The study is evaluated against PROBAST+AI [7]. This audit covers its *participan
 11. "GEO Disclaimer." *Gene Expression Omnibus*, National Center for Biotechnology Information, www.ncbi.nlm.nih.gov/geo/info/disclaimer.html. (Wording cited from memory: the site blocked automated retrieval on 30 Nov. 2026. Confirm in a browser before relying on it.)
 12. "User Agreement for the NIAID Immunology Database and Analysis Portal (ImmPort)." *ImmPort*, National Institute of Allergy and Infectious Diseases, docs.immport.org/home/agreement/. Accessed 30 Nov. 2026.
 13. "Data Access Requests." *dbGaP FAQs*, National Center for Biotechnology Information, dbgap.ncbi.nlm.nih.gov/FAQs/data-access-requests/. Accessed 30 Nov. 2026.
+14. Davenport, Emma E., et al. "Genomic Landscape of the Individual Host Response and Outcomes in Sepsis: A Prospective Cohort Study." *Lancet Respiratory Medicine*, vol. 4, no. 4, 2016, pp. 259–71. doi:10.1016/S2213-2600(16)00046-1.

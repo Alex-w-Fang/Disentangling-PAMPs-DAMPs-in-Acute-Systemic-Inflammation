@@ -20,6 +20,11 @@ access_tiers:
   logged_not_counted: [INSTITUTIONAL_ONLY]   # role ACCESS_BLOCKED
   record_commercial_use_terms: true
 
+host_genetics:
+  record: [genotype_available, ancestry_reported, known_variants_reported, sex_check]
+  genotype_calling_from_public_rnaseq: prohibited
+  sex_mismatch_action: flag_sample
+
 label_tiers_counted: [A, B]
 
 class_verdicts:
