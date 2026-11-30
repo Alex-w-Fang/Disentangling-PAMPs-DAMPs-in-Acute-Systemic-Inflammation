@@ -54,6 +54,14 @@ class_rules:
     planned: PRIMARY
     min_insult_subtypes: 2           # D-A6
     max_single_subtype_fraction: 0.7
+    possible_pamp_exposure_stratum: sterile_possible_PAMP
+    clean_sterile_reference:
+      surgery: {derived_wound_class: I, cpb: false}
+      trauma: {open_injury: false, hollow_viscus_injury: false}
+      burns: {max_hours_since_burn: 48}
+      pancreatitis: {infected_necrosis: false}
+      ischemia: {gut_ischemia_suspected: false}
+    wound_class_source: derived_from_procedure
   healthy_controls:
     role: REFERENCE_ONLY
     counted_in_primary_contrast: false

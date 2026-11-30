@@ -64,6 +64,8 @@ Not used in Paper 1: clinical-only databases with no expression data (e.g., MIMI
 | **C** | Label inferred only from the series title or design | No |
 
 ### 1.5 Covariates to record for every sample (when available)
+**Pre-analytical (blood draw):** draw route (venipuncture, arterial line or central line), tube type (PAXgene, Tempus or EDTA), and time to stabilization or freezing. Ex vivo delays change leukocyte expression.
+
 **Clinical:** age, sex, site/country, platform, time from presentation or insult, prior antimicrobials (antibiotic/antiviral/antifungal), corticosteroids, immunosuppression (which routes the sample to Paper 2), vasopressors, and ICU status.
 
 **Host genetics.** Inherited variation shifts the host response itself: in sepsis, expression QTLs modulate key immune and metabolic response genes [14]. A genetic trait that differs between cohorts can therefore masquerade as a class difference. Record, per cohort:
@@ -136,6 +138,17 @@ During the audit, only series descriptions, sample metadata and linked publicati
   - Autoimmune flare and malignancy-associated inflammation go to `CATALOG_ONLY` (Paper 2).
   - Later secondary infection goes to **mixed** (time-course).
 - **Diversity rule:** to reach PRIMARY, sterile cases must span **at least 2 insult subtypes**, and no single subtype may supply more than 70% of cases. Otherwise "sterile" just means "trauma".
+- **Insult-site microenvironment ("is sterile really sterile?").** Many "sterile" insults open a route for microbial products. Plasma endotoxin rose in all 48 patients in one cardiopulmonary-bypass study [17], although another study found none when perfusion was kept adequate [18]. A sterile label that hides PAMP exposure would contaminate the DAMP reference. Record per sample:
+
+  | Insult | Record | "Clean sterile" (DAMP-only reference) |
+  |---|---|---|
+  | Surgery | Procedure, then derive the wound class (I clean / II clean-contaminated / III contaminated / IV dirty) **from the procedure**, not the chart's documented class, which disagreed with diagnosis-based class in 92% of cases in one audit [19]. Also record approach (open, laparoscopic or endovascular), duration, CPB yes/no and minutes | Class I, no CPB |
+  | Trauma | Open versus closed injury, hollow-viscus injury, open fractures | Closed, no hollow-viscus injury |
+  | Burns | TBSA, hours since burn (wounds colonize over days) | Sampled ≤ 48 h |
+  | Pancreatitis | Necrosis present, and whether it is infected | No infected necrosis |
+  | Ischemia / cardiac arrest | Gut ischemia suspected (translocation risk) | No gut ischemia |
+
+  Samples outside the "clean sterile" column stay in the sterile class but form a **`sterile_possible_PAMP` stratum**. This doubles as a built-in biological test: if the PAMP score separates the two (higher in class II–IV surgery and open trauma than in clean sterile), that is independent evidence the PAMP axis tracks real microbial-product exposure rather than inflammation in general.
 
 ### 2.5 Healthy and non-inflamed controls (reference only)
 These are used only for normalization and sanity checks. They are **never** counted in a primary contrast and **never** used to report diagnostic performance, because healthy-control comparisons inflate AUROC and do not match the triage setting.
@@ -236,3 +249,6 @@ The study is evaluated against PROBAST+AI [7]. This audit covers its *participan
 14. Davenport, Emma E., et al. "Genomic Landscape of the Individual Host Response and Outcomes in Sepsis: A Prospective Cohort Study." *Lancet Respiratory Medicine*, vol. 4, no. 4, 2016, pp. 259–71. doi:10.1016/S2213-2600(16)00046-1.
 15. Schadt, Eric E., et al. "Bayesian Method to Predict Individual SNP Genotypes from Gene Expression Data." *Nature Genetics*, vol. 44, no. 5, 2012, pp. 603–08. PMID 22484626.
 16. Võsa, Urmo, et al. "Large-Scale cis- and trans-eQTL Analyses Identify Thousands of Genetic Loci and Polygenic Scores That Regulate Blood Gene Expression." *Nature Genetics*, vol. 53, no. 9, 2021, pp. 1300–10. PMID 34475573.
+17. Neuhof, C., et al. "Endotoxemia and Cytokine Generation in Cardiac Surgery in Relation to Flow Mode and Duration of Cardiopulmonary Bypass." *Shock*, vol. 16, suppl. 1, 2001, pp. 39–43. doi:10.1097/00024382-200116001-00008.
+18. Quigley, R. L., et al. "Cardiopulmonary Bypass with Adequate Flow and Perfusion Pressures Prevents Endotoxaemia and Pathologic Cytokine Production." *Perfusion*, vol. 10, no. 1, 1995, pp. 27–31. doi:10.1177/026765919501000106.
+19. Levy, Shauna M., et al. "Quality Check of a Quality Measure: Surgical Wound Classification Discrepancies Impact Risk-Stratified Surgical Site Infection Rates in Pediatric Appendicitis." *Journal of the American College of Surgeons*, vol. 217, no. 6, 2013, pp. 969–73. doi:10.1016/j.jamcollsurg.2013.07.398.
