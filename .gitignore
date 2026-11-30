@@ -11,3 +11,4 @@ dist/
 *.egg-info/
 *.tmp
 *.bak
+_transfer/
