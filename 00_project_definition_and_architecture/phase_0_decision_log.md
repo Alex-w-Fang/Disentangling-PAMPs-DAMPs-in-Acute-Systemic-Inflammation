@@ -81,3 +81,14 @@
 - Reason: The prior independent verdict remains authoritative until a separate technical and governance principal signs re-review. The original internal report is retained as invalidated and replaced by `task_state_validation_v2.json`.
 - Corrective scope: Require real stale/superseded or verified change evidence, reject missing actor/executor and unauthorized roles with stable codes, validate actual generated events with Draft 2020-12 JSON Schema, and retain adversarial cases permanently.
 - Status: Corrective implementation complete; signed independent re-review pending.
+
+## P0-D012 - Freeze the control plane; switch to git + OSF pre-registration
+
+- Date: 2026-11-29
+- Decision: Freeze the Wave A control plane at tag `control-plane-frozen-2026-11-29` (on top of `wave-a-v0.3.1-final-candidate-awaiting-rereview`). No further development. RC0 no longer gates real-data work.
+- Reason: The project is solo and independent. The self-approval ban (`principal_id` separation) means the GATE_CRITICAL reviews can never be signed, so RC0, and with it all real-data work, would stay blocked indefinitely. Journals evaluate pre-registration, public code, and reporting standards (PROBAST+AI), not signed event chains.
+- Replacement: git history plus tags for provenance; an OSF pre-registration of the Paper 1 protocol, filed before any expression data is analyzed; locked external-validation cohorts; tests for the analysis code.
+- What carries over: the scientific content of `PHASE_0.md` SG1/SG2 (target use, estimand, claim boundaries) becomes the Paper 1 protocol.
+- Status: Active
+- Reconsideration trigger: a second independent reviewer or institution joins and wants formal gated governance.
+

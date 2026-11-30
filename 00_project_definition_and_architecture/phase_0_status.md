@@ -1,6 +1,13 @@
 # Phase 0 Status
 
-## Current truth
+## Freeze notice (2026-11-29)
+
+The Phase 0 control plane is **FROZEN** by owner decision (see `P0-D012` in `phase_0_decision_log.md`).
+Everything below records the state at freeze time; it is preserved, not abandoned. The RC0 gate and the
+"separate principal" review requirement no longer govern the project. Paper 1 work is tracked with git,
+an OSF pre-registration, and tests instead.
+
+## Current truth (as of freeze)
 
 - Phase: `P0 - Project Definition and Executable Architecture`
 - Phase 0 state: `IN_PROGRESS`
