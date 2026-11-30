@@ -9,7 +9,7 @@
 | Step | State |
 |---|---|
 | 1. Freeze the Phase 0 control plane, move to git + OSF | Done (tag `control-plane-frozen-2026-11-29`) |
-| 2. Dataset feasibility audit (fungal cohorts, measured tissue-damage anchors, same-cohort infected vs sterile contrasts) | Next |
+| 2. Dataset feasibility audit (protocol: `01_paper1_protocol/audit/`) | Protocol drafted, awaiting owner edits |
 | 3. Decomposition and model development on discovery cohorts | Not started |
 | 4. Locked external validation, patent check, manuscript | Not started |
 

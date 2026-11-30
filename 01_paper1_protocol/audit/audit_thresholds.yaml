@@ -1,0 +1,87 @@
+# Paper 1 feasibility audit thresholds. Authoritative over audit_protocol.md.
+# Status: DRAFT v0.1 (2026-11-29). Freeze before any cohort is counted.
+version: 0.1.0
+status: DRAFT
+
+cohort_eligibility:
+  species: human
+  primary_specimen: whole_blood
+  separate_specimen_strata: [pbmc, leukocyte_subset]
+  assays: [microarray_genome_wide, bulk_rnaseq]
+  min_eligible_samples: 10
+  sample_level_labels_required: true
+  primary_age_min_years: 18          # D-A1
+  primary_window_hours: 48           # D-A3
+  one_sample_per_patient: true
+  challenge_studies_role: CHALLENGE
+
+label_tiers_counted: [A, B]
+
+class_verdicts:
+  PRIMARY:
+    min_cohorts: 3
+    min_cases_per_cohort: 10
+    min_research_groups: 2
+    min_validation_cases: 100        # Collins 2016 minimum; Riley 2024 tailored calc in Step 3
+    min_discovery_cases: 100
+  SECONDARY:
+    min_cohorts: 2
+    min_pooled_cases: 30
+
+class_rules:
+  bacterial:
+    planned: PRIMARY
+  viral:
+    planned: PRIMARY
+    min_non_sars_cov_2_cohorts: 2    # D-A4
+    max_sars_cov_2_fraction_discovery: 0.5
+  fungal:
+    planned: CONDITIONAL
+    tier_A: [eortc_msgerc_2020_proven, culture_proven_candidemia]
+    tier_B: [eortc_msgerc_2020_probable]
+    cap_at_SECONDARY_if_host_status_confounded: true
+  sterile:
+    planned: PRIMARY
+    min_insult_subtypes: 2           # D-A6
+    max_single_subtype_fraction: 0.7
+  healthy_controls:
+    role: REFERENCE_ONLY
+    counted_in_primary_contrast: false
+
+axis_verdicts:
+  tissue_damage:
+    excluded_anchors: [sofa_components]
+    PRIMARY:
+      min_cohorts_tier_A_anchor: 2
+      min_anchored_samples_per_cohort: 30
+      min_validation_locked: 1
+      min_infected_cohorts_with_anchor_tier_A_or_B: 1
+    NARROWED:
+      min_cohorts_tier_A_anchor: 2
+      infected_anchor_required: false
+  severity:
+    PRIMARY:
+      min_cohorts: 3
+      min_classes_covered: 2
+      min_sterile_cohorts: 1
+    SECONDARY:
+      min_cohorts: 2
+    confounding_flag_blocks_validation_lock: true
+
+mixed_states:
+  gate: none
+  include_as_secondary_if_cohort_has_min_cases: 20
+
+global_hard_gates:
+  infection_vs_sterile_same_cohort_contrasts: {min: 2, min_validation_locked: 1}
+  bacterial_vs_viral_same_cohort_contrasts: {min: 2, min_validation_locked: 1}
+
+screening:
+  rescreen_fraction: 0.2
+  washout_days: 14
+  min_intra_rater_kappa: 0.80
+
+validation_lock:
+  order: [same_cohort_contrast, differs_platform_or_site, random_seeded]
+  expression_download_before_lock: prohibited
+  permitted_pre_lock_expression_use: label_blind_duplicate_check

@@ -1,0 +1,206 @@
+# Paper 1 Dataset Feasibility Audit Protocol
+
+**Version:** 0.1 DRAFT (2026-11-29). Owner edits are expected.
+**Phase / step:** Paper 1, Step 2 (internal phases 1–2: dataset curation and confounder assessment)
+**Machine-readable thresholds:** `audit_thresholds.yaml`. If this file and the YAML disagree, the YAML wins.
+**Extraction form:** `cohort_extraction_template.csv`
+
+## Bottom line
+
+This protocol fixes, **before any cohort is counted**, what counts as each class, which evidence makes a label trustworthy, and how many independent cohorts each class or axis needs to be a primary analysis, a secondary one, or dropped. It also fixes the rule for locking validation cohorts away before any expression data is downloaded. The two hardest gates are the **measured tissue-damage anchor** (without one, the damage axis is circular) and **same-cohort infected-versus-sterile contrasts** (without them, the model learns batch, not biology).
+
+---
+
+## 0. What the audit decides
+
+| Unit | Possible verdicts |
+|---|---|
+| Each class (bacterial, viral, fungal, sterile) | `PRIMARY`, `SECONDARY`, or `NO_GO` |
+| Each axis (tissue damage, systemic severity) | `PRIMARY`, `NARROWED`, `SECONDARY`, or `NO_GO` |
+| Each cohort | `DISCOVERY`, `VALIDATION_LOCKED`, `CHALLENGE` (spectrum mismatch), `CATALOG_ONLY` (Paper 2/3), or `EXCLUDED` with a reason code |
+
+---
+
+## 1. Rules for every class
+
+### 1.1 Sources
+- **Searched:** NCBI GEO and ArrayExpress/BioStudies, plus cohorts cited in the published signature papers [8, 9].
+- **Controlled-access** (dbGaP, EGA): logged but excluded unless access is obtained. dbGaP normally requires an institutional signing official, which an independent researcher may not have.
+
+### 1.2 Cohort eligibility (all must hold)
+1. Human subjects.
+2. Circulating specimen. **Whole blood** (PAXgene, Tempus or similar) is the primary stratum. PBMC and isolated leukocyte subsets are separate strata and are never pooled with whole blood.
+3. Genome-wide expression: microarray or bulk RNA-seq. Targeted panels are logged as `CATALOG_ONLY`.
+4. Class labels at the **sample level**, not just in the series title.
+5. Sampling time relative to presentation or insult is reported or can be bounded.
+6. At least 10 eligible samples after exclusions.
+
+### 1.3 Population and timing defaults
+| Rule | Default | Why |
+|---|---|---|
+| Age | Adults (18 and over) are primary. Pediatric and neonatal cohorts form a separate stratum. | Host response differs by age, and mixing ages confounds class with age. |
+| Window | Within 48 h of presentation (infection) or insult (sterile) | That is the triage moment the device targets. |
+| Patients | One sample per patient (the first eligible). Later timepoints are kept for time-course secondaries only. | Repeated samples inflate n and leak across splits. |
+| Human challenge or inoculation studies | `CHALLENGE` tier, never discovery or validation | Healthy volunteers with mild illness are a spectrum mismatch. |
+
+### 1.4 Label confidence tiers
+| Tier | Meaning | Counts toward thresholds? |
+|---|---|---|
+| **A** | Microbiologically confirmed, or adjudicated against pre-specified criteria with sample-level evidence | Yes |
+| **B** | Clinical diagnosis by the study investigators, with criteria stated | Yes |
+| **C** | Label inferred only from the series title or design | No |
+
+### 1.5 Covariates to record for every sample (when available)
+Age, sex, site/country, platform, time from presentation or insult, prior antimicrobials (antibiotic/antiviral/antifungal), corticosteroids, immunosuppression (which routes the sample to Paper 2), vasopressors, and ICU status.
+
+### 1.6 Independence and duplicates
+- Record GSM-level IDs. GEO SuperSeries and re-deposited samples are merged into one cohort.
+- "Independent" means different patients, and different sites or research groups where possible.
+- A label-blind duplicate check (sample-to-sample correlation only, no labels) is the single permitted use of expression data before the validation lock is registered.
+
+### 1.7 Same-cohort contrast flag
+A cohort earns this flag if it holds two or more classes under the same platform and protocol. These cohorts are the only ones that separate biology from batch.
+
+### 1.8 Solo-screener safeguard
+There is no second screener, so the following substitutes for one:
+1. Every include or exclude decision is logged with a reason code (`screening_log.csv`).
+2. After a washout of at least 14 days, a random 20% of records (fixed seed) is re-screened, blind to the first decision.
+3. Intra-rater Cohen's κ is reported. If κ is below 0.80, every record is re-screened.
+
+### 1.9 Leakage rule
+During the audit, only series descriptions, sample metadata and linked publications are read. **No expression matrix is downloaded until the validation lock is committed and registered** (section 6).
+
+---
+
+## 2. Class protocols
+
+### 2.1 Bacterial infection (planned primary)
+- **Definition:** acute bacterial infection with a systemic host response, either sepsis under Sepsis-3 [1] or bacterial infection seen in the ED or as an inpatient.
+- **Tier A:** culture- or PCR-confirmed pathogen from a clinically compatible site, with a viral workup that is negative or not reported.
+- **Tier B:** bacterial infection adjudicated by investigators.
+- **Reclassified:**
+  - Viral co-detection goes to **mixed** (section 4).
+  - "Sepsis" with no stated etiology goes to **infection, unspecified**. It counts for infection versus sterile, not for bacterial versus viral.
+  - *M. tuberculosis* and other chronic infections go to `CATALOG_ONLY` (Paper 2).
+- **Record:** pathogen, site, Gram class, antibiotic exposure before sampling, severity anchors.
+
+### 2.2 Viral infection (planned primary)
+- **Definition:** acute symptomatic viral infection in a hospital or ED setting.
+- **Tier A:** PCR, antigen or serology confirmation, with bacterial testing negative.
+- **Tier B:** viral infection adjudicated by investigators.
+- **Reclassified:**
+  - Challenge studies go to `CHALLENGE`.
+  - Chronic viral infection (HIV, HBV, HCV) goes to `CATALOG_ONLY`.
+  - Bacterial co-detection goes to **mixed**.
+- **SARS-CoV-2 cap:** COVID-19 deposits could swamp this class. The viral class needs **at least 2 non-SARS-CoV-2 cohorts** to reach PRIMARY. SARS-CoV-2 is reported as its own stratum, and at most 50% of viral discovery cases may be SARS-CoV-2.
+
+### 2.3 Fungal infection (conditional primary)
+- **Definition:** invasive fungal disease.
+- **Tier A:** *proven* under the EORTC/MSGERC 2020 criteria [2], or candidemia confirmed by blood culture.
+- **Tier B:** *probable* under EORTC/MSGERC 2020.
+- **Excluded:** *possible* cases, colonization, and mucocutaneous-only disease.
+- **Known confound:** most invasive fungal disease occurs in immunocompromised hosts (hematologic malignancy, transplant, neutropenia). Host status must be recorded. If fungal cases are nearly all immunocompromised and the comparators are not, "fungal" cannot be separated from "immunosuppressed", and the class drops to SECONDARY at most, whatever the counts.
+
+### 2.4 Sterile inflammation (planned primary)
+- **Definition:** a systemic inflammatory response to a non-infectious insult.
+- **Subtypes recorded:** trauma (with ISS [4]), burns (with TBSA), major surgery (including cardiopulmonary bypass), acute pancreatitis (non-infected, revised Atlanta [3]), ischemia–reperfusion or cardiac arrest, and non-infectious ICU SIRS.
+- **Tier A:** insult documented, infection excluded at sampling (negative cultures or adjudication), and the sample taken before any documented secondary infection.
+- **Tier B:** "non-infectious SIRS" as labeled by investigators.
+- **Reclassified:**
+  - Autoimmune flare and malignancy-associated inflammation go to `CATALOG_ONLY` (Paper 2).
+  - Later secondary infection goes to **mixed** (time-course).
+- **Diversity rule:** to reach PRIMARY, sterile cases must span **at least 2 insult subtypes**, and no single subtype may supply more than 70% of cases. Otherwise "sterile" just means "trauma".
+
+### 2.5 Healthy and non-inflamed controls (reference only)
+These are used only for normalization and sanity checks. They are **never** counted in a primary contrast and **never** used to report diagnostic performance, because healthy-control comparisons inflate AUROC and do not match the triage setting.
+
+---
+
+## 3. Axis protocols
+
+### 3.1 Tissue damage (the novelty axis and the highest risk)
+- **Anchors** must be measured at the sample level, at or near sampling: ISS [4], burn TBSA, surgical magnitude (procedure, duration, bypass time), CK, LDH, troponin, AST/ALT, and cell-death markers (cfDNA, histones, HMGB1) where available. The trauma cohort in [10] is the type case.
+- **Excluded as damage anchors:** SOFA components (creatinine, bilirubin, platelets, PaO₂/FiO₂, MAP, GCS). These measure organ *dysfunction*, which belongs to the severity axis. Mixing them makes the two axes collinear by construction.
+- **Anchor tiers:** A = continuous measured value; B = categorical (for example, surgery type); C = none.
+- **Thresholds:**
+  - `PRIMARY`: at least 2 independent cohorts with an A-tier anchor and at least 30 anchored samples each (1 of them validation-locked), **plus** at least 1 infected cohort with an A- or B-tier anchor, so orthogonality to the pathogen axis can be tested.
+  - `NARROWED`: the A-tier condition is met, but anchors exist only in sterile cohorts. Damage is then estimated *within sterile states only*, and the paper's "separately estimating" claim narrows to match.
+  - `NO_GO`: fewer than 2 anchored cohorts. The damage score is not reported as a measurement.
+
+### 3.2 Systemic severity (confounder first, outcome second)
+- **Anchors:** SOFA [1], APACHE II, septic shock or vasopressor use, ICU admission, 28-day mortality.
+- **Role:** severity is mainly the confounder to stratify or adjust for. As a standalone output it is not novel [9].
+- **Confounding check:** record the severity distribution per class within each cohort. Flag a cohort as `CLASS_SEVERITY_CONFOUNDED` if one class is entirely ICU and another entirely ward or elective. Flagged cohorts may not be validation-locked for etiology claims.
+- **Thresholds:**
+  - `PRIMARY`: at least 3 cohorts with sample-level severity covering at least 2 classes, including at least 1 sterile cohort.
+  - `SECONDARY`: 2 cohorts.
+  - `NO_GO`: fewer.
+
+---
+
+## 4. Mixed states (Paper 1 secondary)
+- **States recorded:** bacterial plus viral coinfection; infection plus major tissue damage (post-trauma or post-operative infection); sterile insult followed by later secondary infection (time-course).
+- **No GO gate.** These states test whether the model avoids forcing mutually exclusive classes. They are included as a secondary test if at least 1 cohort has 20 or more mixed cases.
+
+## 5. Paper 2 and Paper 3 classes (catalog only)
+- **Paper 2:** autoimmune or autoinflammatory flare, malignancy-associated inflammation, immunosuppressed hosts (transplant, neutropenia, chemotherapy, chronic steroids), and chronic infection (HIV, TB).
+- **Paper 3:** tissue of origin (trauma, ischemia, surgery, and organ-specific injury such as MI, stroke, AKI and ARDS).
+- **Handling:** logged on the same form during this audit, because the search finds them anyway. They get no thresholds now and are **never used in Paper 1 discovery or validation**. Their expression data stays unread, which keeps them clean for Paper 2.
+
+---
+
+## 6. Thresholds and validation lock
+
+### 6.1 Class verdicts
+| Verdict | Rule (all parts must hold) |
+|---|---|
+| `PRIMARY` | At least 3 independent eligible cohorts, each with 10 or more Tier A/B cases in the window, from at least 2 research groups; **and** a locked validation pool of at least **100 cases** of the class (the minimum in [5]; tailored calculation per [6] in Step 3); **and** a discovery pool of at least 100 cases |
+| `SECONDARY` | At least 2 cohorts and at least 30 pooled cases. Reported with CIs and labeled exploratory |
+| `NO_GO` | Anything less. Mentioned in limitations only |
+
+### 6.2 Global hard gates
+- **Infection versus sterile:** at least **2 same-cohort contrast cohorts** (1 discovery, 1 validation-locked). If this fails, the infection-versus-sterile claim is downgraded to "not separable from batch in available data".
+- **Bacterial versus viral:** the same rule.
+
+### 6.3 Validation lock rule
+Applied once the audit closes, before any expression download:
+1. Consider only `PRIMARY`-eligible classes and cohorts not flagged `CLASS_SEVERITY_CONFOUNDED`.
+2. Assign validation cohorts in this order of preference: (a) same-cohort contrast cohorts; (b) a platform, country or site that differs from most of the discovery set; (c) then random draws with a recorded seed, until each class's validation target is met while discovery stays at or above its own target.
+3. Write `validation_lock.yaml` (GSE IDs, GSM counts, seed), commit it, record its SHA-256, and file it in the OSF pre-registration.
+4. Validation expression data is downloaded only after the model is frozen in Step 3.
+
+---
+
+## 7. Audit outputs
+| File | Content |
+|---|---|
+| `cohort_register.csv` | One row per cohort × class (columns in `cohort_extraction_template.csv`) |
+| `screening_log.csv` | Every record screened, with decision and reason code |
+| `audit_report.md` | Verdict per class and axis, PRISMA-style flow counts, κ, confounding flags |
+| `validation_lock.yaml` | Locked validation cohorts, seed, hash |
+
+The study is evaluated against PROBAST+AI [7]. This audit covers its *participants and data sources* and *outcome* domains.
+
+## 8. Defaults the owner may change
+| ID | Default |
+|---|---|
+| D-A1 | Adults only for primary analyses |
+| D-A2 | Whole blood only for primary analyses |
+| D-A3 | 48 h sampling window |
+| D-A4 | SARS-CoV-2 cap of 50% and at least 2 non-SARS-CoV-2 viral cohorts |
+| D-A5 | 100 / 100 / 30 case thresholds and the 3-cohort / 2-group rule |
+| D-A6 | Sterile diversity rule (at least 2 subtypes, at most 70% from one) |
+
+---
+
+## Sources
+1. Singer, Mervyn, et al. "The Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3)." *JAMA*, vol. 315, no. 8, 2016, pp. 801–10. PMID 26903338.
+2. Donnelly, J. Peter, et al. "Revision and Update of the Consensus Definitions of Invasive Fungal Disease From the European Organization for Research and Treatment of Cancer and the Mycoses Study Group Education and Research Consortium." *Clinical Infectious Diseases*, vol. 71, no. 6, 2020, pp. 1367–76. PMID 31802125.
+3. Banks, Peter A., et al. "Classification of Acute Pancreatitis—2012: Revision of the Atlanta Classification and Definitions by International Consensus." *Gut*, vol. 62, no. 1, 2013, pp. 102–11. PMID 23100216.
+4. Baker, Susan P., et al. "The Injury Severity Score: A Method for Describing Patients with Multiple Injuries and Evaluating Emergency Care." *Journal of Trauma*, vol. 14, no. 3, 1974, pp. 187–96. PMID 4814394.
+5. Collins, Gary S., et al. "Sample Size Considerations for the External Validation of a Multivariable Prognostic Model: A Resampling Study." *Statistics in Medicine*, vol. 35, no. 2, 2016, pp. 214–26. doi:10.1002/sim.6787.
+6. Riley, Richard D., et al. "Evaluation of Clinical Prediction Models (Part 3): Calculating the Sample Size Required for an External Validation Study." *BMJ*, vol. 384, 2024, e074821. doi:10.1136/bmj-2023-074821.
+7. Moons, Karel G. M., et al. "PROBAST+AI: An Updated Quality, Risk of Bias, and Applicability Assessment Tool for Prediction Models Using Regression or Artificial Intelligence Methods." *BMJ*, vol. 388, 2025, e082505. doi:10.1136/bmj-2024-082505.
+8. Sweeney, Timothy E., et al. "A Comprehensive Time-Course–Based Multicohort Analysis of Sepsis and Sterile Inflammation Reveals a Robust Diagnostic Gene Set." *Science Translational Medicine*, vol. 7, no. 287, 2015, 287ra71. PMID 25972003.
+9. Sweeney, Timothy E., et al. "A Community Approach to Mortality Prediction in Sepsis via Gene Expression Analysis." *Nature Communications*, vol. 9, 2018, p. 694. PMID 29449546.
+10. Xiao, Wenzhong, et al. "A Genomic Storm in Critically Injured Humans." *Journal of Experimental Medicine*, vol. 208, no. 13, 2011, pp. 2581–90. PMID 22110166.
