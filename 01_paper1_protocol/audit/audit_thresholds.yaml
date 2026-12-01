@@ -111,3 +111,14 @@ deficiency_log:
   remedies: [AUTHOR_REQUEST, DERIVE, ACCEPT_AS_LIMITATION, EXCLUDE]
   imputation_of_labels_or_covariates: prohibited
   author_request_timeout_days: 30
+
+limited_use:
+  role: LIMITED_USE
+  uses: [DIRECTION_CHECK, MECHANISTIC_REFERENCE, STRATUM_REPLICATION, LOCKED_SIGNATURE_VALIDATION, SENSITIVITY, OTHER_PAPER]
+  counts_toward_thresholds: false
+  validation_lock_eligible: false
+  down_weighting: prohibited
+  report_primary_with_and_without: true
+  new_use_requires_amendment_before_data_access: true
+  locked_signature_validation_min_gene_coverage: 1.0
+  partial_failure: split_samples   # passing subset stays eligible if >= min_eligible_samples

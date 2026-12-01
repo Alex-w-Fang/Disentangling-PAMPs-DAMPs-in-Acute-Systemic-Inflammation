@@ -17,7 +17,7 @@ This protocol fixes, **before any cohort is counted**, what counts as each class
 |---|---|
 | Each class (bacterial, viral, fungal, sterile) | `PRIMARY`, `SECONDARY`, or `NO_GO` |
 | Each axis (tissue damage, systemic severity) | `PRIMARY`, `NARROWED`, `SECONDARY`, or `NO_GO` |
-| Each cohort | `DISCOVERY`, `VALIDATION_LOCKED`, `CHALLENGE` (spectrum mismatch), `CATALOG_ONLY` (Paper 2/3), `ACCESS_BLOCKED`, or `EXCLUDED` with a reason code |
+| Each cohort | `DISCOVERY`, `VALIDATION_LOCKED`, `CHALLENGE` (spectrum mismatch), `LIMITED_USE` (fails §1.2 but keeps a pre-specified role, §1.2a), `CATALOG_ONLY` (Paper 2/3), `ACCESS_BLOCKED`, or `EXCLUDED` with a reason code |
 
 ---
 
@@ -43,10 +43,32 @@ Not used in Paper 1: clinical-only databases with no expression data (e.g., MIMI
 ### 1.2 Cohort eligibility (all must hold)
 1. Human subjects.
 2. Circulating specimen. **Whole blood** (PAXgene, Tempus or similar) is the primary stratum. PBMC and isolated leukocyte subsets are separate strata and are never pooled with whole blood.
-3. Genome-wide expression: microarray or bulk RNA-seq. Targeted panels are logged as `CATALOG_ONLY`.
+3. Genome-wide expression: microarray or bulk RNA-seq. Targeted panels go to `LIMITED_USE` (§1.2a).
 4. Class labels at the **sample level**, not just in the series title.
 5. Sampling time relative to presentation or insult is reported or can be bounded.
 6. At least 10 eligible samples after exclusions.
+
+### 1.2a Limited use: cohorts that fail one or more §1.2 rules
+A failed rule does not automatically mean discarding the cohort. It means the cohort keeps **only the uses its flaw can't distort**. Every failed rule is also logged in the deficiency log (§1.10).
+
+| Failed rule | Typical case | Uses it keeps | Never used for |
+|---|---|---|---|
+| 1. Not human | Mouse CLP, LPS or sterile-injury models | `DIRECTION_CHECK`: do PAMP vs DAMP genes move the same way? Mouse–human concordance is disputed [20, 21], so agreement is weak support and disagreement is not disproof. Mainly feeds Paper 4 | Any count, score weight or performance claim |
+| 1. Human, not a clinical cohort | Ex vivo whole blood stimulated with LPS, flagellin, HMGB1 or mtDNA | `MECHANISTIC_REFERENCE`: "pure" PAMP and DAMP programs used to orient the score axes before clinical data is fitted. Pre-specified, discovery side only | Validation; class counts |
+| 2. Not circulating | Tissue, BAL, wound fluid | `OTHER_PAPER` (Paper 3 tissue of origin and insult-site biology) | Paper 1 models |
+| 2. PBMC or leukocyte subset | Isolated monocytes or neutrophils | `STRATUM_REPLICATION`: does the effect replicate within that stratum? Also cell-type attribution of signals | Pooling with whole blood |
+| 3. Targeted panel | NanoString, qPCR panels | `LOCKED_SIGNATURE_VALIDATION`, only if **every** gene of a locked signature is measured. Device-relevant, because a device *is* a panel | Discovery; partial-signature scoring |
+| 3. Single-cell RNA-seq | scRNA-seq of blood | `STRATUM_REPLICATION` via pseudobulk; cell-type attribution | Pooling with bulk |
+| 4. Series-level labels only | Every sample assumed one class from the title | `SENSITIVITY`: rerun with and without; within-class heterogeneity | Validation; class counts; same-cohort contrasts |
+| 5. Timing unknown or unbounded | No time since presentation or insult | `SENSITIVITY` (window-free analyses only) | Validation; anything time-dependent |
+| 6. Fewer than 10 eligible samples | Small pilot cohorts | `DIRECTION_CHECK` only | Leave-one-cohort-out folds; validation; counts |
+
+**Rules for all limited-use data**
+1. **It never counts** toward any §6 threshold and is never validation-locked.
+2. **Every limited use is named before analysis** in the pre-registration. A use not listed here needs a protocol amendment *before* the data is opened.
+3. **Primary results must stand without it.** Each one is reported with and without limited-use data. If adding it flips a conclusion, that is reported as fragility, not as a finding.
+4. **No down-weighting schemes.** Limited-use data is analyzed separately, never mixed in at a reduced weight, because choosing weights is an unreported analytic choice.
+5. **Partial failure is split, not lumped.** If only some samples in a cohort fail (for example, some lack timing), the passing subset stays eligible when it still has 10 or more samples, and the rest go to `LIMITED_USE`.
 
 ### 1.3 Population and timing defaults
 | Rule | Default | Why |
@@ -269,3 +291,5 @@ The study is evaluated against PROBAST+AI [7]. This audit covers its *participan
 17. Neuhof, C., et al. "Endotoxemia and Cytokine Generation in Cardiac Surgery in Relation to Flow Mode and Duration of Cardiopulmonary Bypass." *Shock*, vol. 16, suppl. 1, 2001, pp. 39–43. doi:10.1097/00024382-200116001-00008.
 18. Quigley, R. L., et al. "Cardiopulmonary Bypass with Adequate Flow and Perfusion Pressures Prevents Endotoxaemia and Pathologic Cytokine Production." *Perfusion*, vol. 10, no. 1, 1995, pp. 27–31. doi:10.1177/026765919501000106.
 19. Levy, Shauna M., et al. "Quality Check of a Quality Measure: Surgical Wound Classification Discrepancies Impact Risk-Stratified Surgical Site Infection Rates in Pediatric Appendicitis." *Journal of the American College of Surgeons*, vol. 217, no. 6, 2013, pp. 969–73. doi:10.1016/j.jamcollsurg.2013.07.398.
+20. Seok, Junhee, et al. "Genomic Responses in Mouse Models Poorly Mimic Human Inflammatory Diseases." *Proceedings of the National Academy of Sciences*, vol. 110, no. 9, 2013, pp. 3507–12. PMID 23401516.
+21. Takao, Keizo, and Tsuyoshi Miyakawa. "Genomic Responses in Mouse Models Greatly Mimic Human Inflammatory Diseases." *Proceedings of the National Academy of Sciences*, vol. 112, no. 4, 2015, pp. 1167–72. PMID 25092317.
