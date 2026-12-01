@@ -118,11 +118,15 @@ A cohort earns this flag if it holds two or more classes under the same platform
 2. **First pick for validation** (§6.3), because they test the model on the device's real situation: both kinds of patient, one machine, one protocol.
 3. **Batch-inflation check.** Compare each effect within these cohorts with the same effect pooled across single-class cohorts. If the pooled effect is much larger, batch is inflating it, and the inflation is reported.
 
-### 1.8 Solo-screener safeguard
-There is no second screener, so the following substitutes for one:
-1. Every include or exclude decision is logged with a reason code (`screening_log.csv`).
-2. After a washout of at least 14 days, a random 20% of records (fixed seed) is re-screened, blind to the first decision.
-3. Intra-rater Cohen's κ is reported. If κ is below 0.80, every record is re-screened.
+### 1.8 Dual screening: owner plus blinded AI second screener
+Owner decision (2026-11-30): every record is screened twice, once by the owner and once by an AI second screener (Claude), against the same written rules in this protocol.
+
+1. **Independent and blind both ways.** Each screener writes its own log (`screening_log_owner.csv`, `screening_log_ai.csv`). The AI never sees the owner's log, and the owner doesn't open the AI log until both are complete.
+2. **Evidence or it doesn't count.** Every AI decision must quote the metadata or paper text it rests on, with the field and accession. A decision without a verifiable quote is void and goes straight to adjudication. This guards against the AI inventing metadata.
+3. **Reproducible.** The model identifier, the date, and the exact screening instructions (this protocol version plus the prompt, committed to `01_paper1_protocol/audit/ai_screener_prompt.md`) are recorded for every batch.
+4. **Agreement reported.** Report Cohen's κ and percent agreement for each decision (eligibility, class, tier, role). If κ is below 0.60 on any decision, the rule behind it is ambiguous. Clarify its wording through a logged amendment, then re-screen that decision for every record.
+5. **The owner adjudicates every disagreement** and records the reason and which call held. The AI is never the final word.
+6. **Disclosure.** The methods section states "AI-assisted dual screening", names the model, and reports κ and the adjudication tallies. Limitation: an AI screener can share systematic blind spots with the rules it is given, so this is not equivalent to a second human expert. A human second screener for a random subset can still be added later.
 
 ### 1.9 Leakage rule
 During the audit, only series descriptions, sample metadata and linked publications are read. **No expression matrix is downloaded until the validation lock is committed and registered** (section 6).
@@ -259,7 +263,8 @@ Applied once the audit closes, before any expression download:
 | File | Content |
 |---|---|
 | `cohort_register.csv` | One row per cohort × class (columns in `cohort_extraction_template.csv`) |
-| `screening_log.csv` | Every record screened, with decision and reason code |
+| `screening_log_owner.csv`, `screening_log_ai.csv` | Each screener's independent decisions with reason codes (AI rows carry quoted evidence) |
+| `adjudication_log.csv` | Every disagreement, the final call, and the reason |
 | `deficiency_log.csv` | Every missing, sub-standard, inconsistent or access-limited item, with impact and remedy (section 1.10) |
 | `audit_report.md` | Verdict per class and axis, PRISMA-style flow counts, κ, confounding flags |
 | `validation_lock.yaml` | Locked validation cohorts, seed, hash |

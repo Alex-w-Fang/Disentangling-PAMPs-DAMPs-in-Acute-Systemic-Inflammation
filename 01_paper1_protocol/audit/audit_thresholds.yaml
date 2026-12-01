@@ -95,9 +95,13 @@ global_hard_gates:
   bacterial_vs_viral_same_cohort_contrasts: {min: 2, min_validation_locked: 1}
 
 screening:
-  rescreen_fraction: 0.2
-  washout_days: 14
-  min_intra_rater_kappa: 0.80
+  mode: dual_owner_plus_blinded_ai     # owner decision 2026-11-30
+  coverage: all_records
+  blinding: both_directions
+  ai_decision_requires_quoted_evidence: true
+  min_kappa_per_decision: 0.60         # below: clarify rule via logged amendment, re-screen that decision
+  final_authority: owner
+  disclosure_required: true
 
 validation_lock:
   order: [same_cohort_contrast, differs_platform_or_site, random_seeded]
