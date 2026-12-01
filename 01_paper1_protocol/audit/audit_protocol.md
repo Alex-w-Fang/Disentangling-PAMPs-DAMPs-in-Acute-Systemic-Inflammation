@@ -111,6 +111,13 @@ A failed rule does not automatically mean discarding the cohort. It means the co
 ### 1.7 Same-cohort contrast flag
 A cohort earns this flag if it holds two or more classes under the same platform and protocol. These cohorts are the only ones that separate biology from batch.
 
+**Why it exists.** In public data, classes usually come from different studies: bacterial cases from one lab, platform and year, trauma cases from another. A classifier that separates them may be detecting the platform, the lab or the population ("batch") rather than biology. Batch correction can't rescue this. When batch and class coincide, correction either erases the class signal or, if class is protected during correction, exaggerates group differences [22].
+
+**What the flag is used for**
+1. **Primary evidence.** Effects estimated *within* these cohorts are the unconfounded estimates of infection versus sterile and bacterial versus viral (the §6.2 hard gates).
+2. **First pick for validation** (§6.3), because they test the model on the device's real situation: both kinds of patient, one machine, one protocol.
+3. **Batch-inflation check.** Compare each effect within these cohorts with the same effect pooled across single-class cohorts. If the pooled effect is much larger, batch is inflating it, and the inflation is reported.
+
 ### 1.8 Solo-screener safeguard
 There is no second screener, so the following substitutes for one:
 1. Every include or exclude decision is logged with a reason code (`screening_log.csv`).
@@ -293,3 +300,4 @@ The study is evaluated against PROBAST+AI [7]. This audit covers its *participan
 19. Levy, Shauna M., et al. "Quality Check of a Quality Measure: Surgical Wound Classification Discrepancies Impact Risk-Stratified Surgical Site Infection Rates in Pediatric Appendicitis." *Journal of the American College of Surgeons*, vol. 217, no. 6, 2013, pp. 969–73. doi:10.1016/j.jamcollsurg.2013.07.398.
 20. Seok, Junhee, et al. "Genomic Responses in Mouse Models Poorly Mimic Human Inflammatory Diseases." *Proceedings of the National Academy of Sciences*, vol. 110, no. 9, 2013, pp. 3507–12. PMID 23401516.
 21. Takao, Keizo, and Tsuyoshi Miyakawa. "Genomic Responses in Mouse Models Greatly Mimic Human Inflammatory Diseases." *Proceedings of the National Academy of Sciences*, vol. 112, no. 4, 2015, pp. 1167–72. PMID 25092317.
+22. Nygaard, Vegard, et al. "Methods That Remove Batch Effects While Retaining Group Differences May Lead to Exaggerated Confidence in Downstream Analyses." *Biostatistics*, vol. 17, no. 1, 2016, pp. 29–39. PMID 26272994.
