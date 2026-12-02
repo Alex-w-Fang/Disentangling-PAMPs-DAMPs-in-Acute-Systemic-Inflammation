@@ -19,6 +19,15 @@ This protocol fixes, **before any cohort is counted**, what counts as each class
 | Each axis (tissue damage, systemic severity) | `PRIMARY`, `NARROWED`, `SECONDARY`, or `NO_GO` |
 | Each cohort | `DISCOVERY`, `VALIDATION_LOCKED`, `CHALLENGE` (spectrum mismatch), `LIMITED_USE` (fails §1.2 but keeps a pre-specified role, §1.2a), `CATALOG_ONLY` (Paper 2/3), `ACCESS_BLOCKED`, or `EXCLUDED` with a reason code |
 
+**What the verdicts mean.** The exact counts are in §6.1 for classes and §3.1–3.2 for axes; the YAML is authoritative.
+
+| Verdict | Data needed (classes) | What the paper can do with it |
+|---|---|---|
+| `PRIMARY` | 3+ independent cohorts (2+ research groups), each with 10+ confirmed cases; 100+ cases locked for validation and 100+ for discovery | A headline claim: modeled, externally validated, reported with performance and calibration |
+| `SECONDARY` | 2+ cohorts and 30+ pooled cases | Analyzed and reported with confidence intervals, labeled exploratory. No headline claim |
+| `NO_GO` | Less than that | Not modeled. Named in the limitations, with the counts that fell short |
+| `NARROWED` (axes only) | The damage axis has measured anchors, but only in sterile cohorts | The damage score is reported *within sterile states only*. The "separately estimating damage" claim shrinks to match |
+
 ---
 
 ## 1. Rules for every class
