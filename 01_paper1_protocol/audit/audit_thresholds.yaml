@@ -148,3 +148,12 @@ coverage_safeguards:
   class_addition_trigger: {min_cohorts: 2, min_cases_per_cohort: 10, amendment_before_expression_access: true}
   ontology: MONDO
   completeness_table_axes: [pathogen_kingdom, sterile_insult_category]
+
+pilot:
+  n_series: [8, 10]
+  scope: metadata_and_papers_only
+  selection: one_per_rule_path_from_prior_art_cohorts
+  pilot_cohorts_validation_eligible: false
+  may_change: [rule_wording, form_fields, codes, ai_screener_prompt]
+  thresholds_change_only_for: documented_feasibility
+  report: pilot_report.md

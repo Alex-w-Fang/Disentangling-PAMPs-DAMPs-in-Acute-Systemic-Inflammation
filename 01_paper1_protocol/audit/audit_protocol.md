@@ -346,6 +346,32 @@ Applied once the audit closes, before any expression download:
 
 ---
 
+### 6.4 Pilot run (before the freeze)
+**Purpose:** test the *process*, not the thresholds. The questions are whether the form fields can actually be filled from real metadata, whether each rule gives one clear answer, whether the AI screener's evidence quoting works, and how long one cohort takes.
+
+**Size and scope:** 8–10 series, metadata and linked papers only. No expression data (§1.9).
+
+**Selection:** one series per rule path, picked from cohorts cited in the prior-art papers [8, 9] before any of their metadata is read, so the pilot set isn't chosen for convenience.
+
+| Slot | Exercises |
+|---|---|
+| P1 | Same-cohort infected + sterile (§1.7, §6.2) |
+| P2 | Same-cohort bacterial + viral (§2.0–2.2) |
+| P3 | SARS-CoV-2 cohort (§2.2 cap) |
+| P4 | Trauma with injury scores (§3.1 damage anchor) |
+| P5 | Surgery or bypass (§2.4 insult-site rules) |
+| P6 | Fungal (§2.3) |
+| P7 | Pediatric (§1.3 stratum) |
+| P8 | PBMC or targeted panel (§1.2a limited use) |
+| P9 | Malaria (§2.6) |
+| P10 | Series-level labels only (§1.2a, §1.10 deficiency log) |
+
+**Consequences:**
+1. Pilot cohorts are read in detail, so they **can never be validation-locked**. They may still be used for discovery.
+2. **What may change after the pilot:** rule wording, form fields, codes, and the AI screener instructions.
+3. **What may not change because of pilot counts:** the §8 defaults and §6 thresholds. A threshold may change only for a documented feasibility reason (for example, a required field is never reported anywhere), never to make a class pass.
+4. Every change is logged as a pilot amendment in `pilot_report.md`, which also reports owner–AI κ, the ambiguous rules found, and the time per cohort.
+
 ## 7. Audit outputs
 | File | Content |
 |---|---|
