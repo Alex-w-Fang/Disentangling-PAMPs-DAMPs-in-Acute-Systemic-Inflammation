@@ -137,6 +137,29 @@ Owner decision (2026-11-30): every record is screened twice, once by the owner a
 5. **The owner adjudicates every disagreement** and records the reason and which call held. The AI is never the final word.
 6. **Disclosure.** The methods section states "AI-assisted dual screening", names the model, and reports κ and the adjudication tallies. Limitation: an AI screener can share systematic blind spots with the rules it is given, so this is not equivalent to a second human expert. A human second screener for a random subset can still be added later.
 
+### 1.8a Screening criteria and adjudication criteria
+**What each screener decides, in this order** (each step applies a rule elsewhere in this protocol; a screener does not invent criteria):
+
+| Step | Decision | Criteria applied |
+|---|---|---|
+| 1 | Access | §1.1 access tiers. Institutional-only means `ACCESS_BLOCKED` |
+| 2 | Eligibility | §1.2 rules 1–6. If any fail, go to §1.2a for `LIMITED_USE`, or §5 for `CATALOG_ONLY` |
+| 3 | Class of each sample group | §2.1–2.5 definitions and reclassification rules; §4 for mixed states |
+| 4 | Label tier | §1.4 (A, B or C) |
+| 5 | Strata | §1.3 (age, window, challenge), §2.2 (SARS-CoV-2), §2.4 (clean sterile versus possible PAMP), specimen stratum |
+| 6 | Cohort flags | §1.7 same-cohort contrast, §3.2 class–severity confounding, §3.1 damage-anchor tier, §3.2 severity anchor |
+| 7 | Proposed role | §0 cohort roles. Validation assignment waits for §6.3 |
+
+**Adjudication criteria.** When the two screeners disagree, the owner resolves it with these rules, in order, and records which one decided it:
+
+1. **Evidence beats inference.** A call backed by a verbatim quote from the record wins over one that isn't.
+2. **Specific source beats general.** Sample-level metadata, then the paper's methods and tables, then the series summary, then the series title. If two sources contradict each other, also log an `INCONSISTENT` deficiency (§1.10).
+3. **Specific rule beats general rule.** For example, §2.3's fungal criteria override a generic "infection" label.
+4. **When evidence is genuinely balanced, take the conservative call:** the lower tier, `LIMITED_USE` over `DISCOVERY`, not validation-eligible. Conservative means the choice that cannot inflate performance.
+5. **If the disagreement comes from rule wording, not evidence,** clarify the rule through a logged amendment and re-apply it to every record (the §1.8 κ rule).
+
+The owner's own first call gets no priority. Overruling either screener requires naming the criterion (1–5) that decided it.
+
 ### 1.9 Leakage rule
 During the audit, only series descriptions, sample metadata and linked publications are read. **No expression matrix is downloaded until the validation lock is committed and registered** (section 6).
 
