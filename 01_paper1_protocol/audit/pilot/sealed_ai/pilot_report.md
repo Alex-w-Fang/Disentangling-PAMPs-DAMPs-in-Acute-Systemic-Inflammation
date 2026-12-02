@@ -8,15 +8,15 @@
 
 ## Bottom line
 
-The process mostly works: 9 of 10 series could be screened from GEO metadata plus the linked paper, every decision has a verbatim quote, and the AI took about 2 minutes per series. The rules do not: the pilot found **17 ambiguous or missing rules** (§3), and two of them decide whether a cohort counts at all (specimen strata for buffy-coat leukocytes, and label tiers for sterile insults with unrecorded infection status).
+The process mostly works: all 10 series could be screened from repository metadata plus the linked paper (E-MTAB-1548 only after `ftp.ebi.ac.uk` was allowed), every decision has a verbatim quote, and the AI took about 2 minutes per series. The rules do not: the pilot found **18 ambiguous or missing rules** (§3), and two of them decide whether a cohort counts at all (specimen strata for buffy-coat leukocytes, and label tiers for sterile insults with unrecorded infection status).
 
-The finding that matters most is not about wording. **Zero of nine screened series carry a sample-level damage anchor or severity anchor in public metadata.** That includes the protocol's own type case for the damage axis (Glue Grant trauma, GSE36809), whose ISS sits behind IRB and consortium approval. The damage axis, which is the paper's novelty claim, therefore depends on author or consortium data access, not on GEO. This is a feasibility fact §6.4 rule 3 allows the owner to act on. It is reported here; no threshold was changed.
+The finding that matters most is not about wording. **None of the ten series carries a sample-level damage anchor in public metadata, and only one carries a partial severity anchor** (E-MTAB-1548: septic shock and survival for 39 of 82 post-operative sepsis samples, in an arm that is a mixed state, not a pure class). That includes the protocol's own type case for the damage axis (Glue Grant trauma, GSE36809), whose ISS sits behind IRB and consortium approval. The damage axis, which is the paper's novelty claim, therefore depends on author or consortium data access, not on GEO. This is a feasibility fact §6.4 rule 3 allows the owner to act on. It is reported here; no threshold was changed.
 
 ## 1. What was run
 
 - **Selection** (committed before any series was opened, `../pilot_selection.md`, commit 4716e2f): 7 slots from the Sweeney cohort tables; P3, P6, P9 by a pre-declared fallback (lowest GSE from a fixed GEO search), because the prior-art papers contain no SARS-CoV-2, fungal or malaria cohort.
 - **Read:** GEO series and sample records in the `brief` text view (no data tables), the BioStudies study record for E-MTAB-1548, and linked papers via PMC OAI and PubMed. **No expression data was downloaded** (§1.9).
-- **Outputs (this folder):** `cohort_register_pilot_ai.csv` (17 cohort × class rows, template columns unchanged), `screening_log_ai_pilot.csv` (44 decisions, each with quote and location), `deficiency_log_pilot_ai.csv` (31 rows).
+- **Outputs (this folder):** `cohort_register_pilot_ai.csv` (18 cohort × class rows, template columns unchanged), `screening_log_ai_pilot.csv` (48 decisions, each with quote and location), `deficiency_log_pilot_ai.csv` (35 rows). E-MTAB-1548 was added in a second pass the same day, once `ftp.ebi.ac.uk` was allowed.
 
 | Slot | Series | AI outcome (one line) |
 |---|---|---|
@@ -24,7 +24,7 @@ The finding that matters most is not about wording. **Zero of nine screened seri
 | P2 | GSE20346 | `LIMITED_USE` (timing not reported); 6 bacterial vs 4 influenza; vaccinees as mechanistic reference |
 | P3 | GSE151161 | `EXCLUDED`: rheumatoid arthritis on abatacept, no COVID-19 samples |
 | P4 | GSE36809 | Specimen stratum ambiguous; sterile tier ambiguous; ISS not public; duplicates GSE11375 |
-| P5 | E-MTAB-1548 | **Not screened**: sample sheet unreachable (environment block) |
+| P5 | E-MTAB-1548 | `LIMITED_USE` (no per-sample timing); 58 post-op SIRS (sterile) vs 82 post-op sepsis (MIXED, §4); patient IDs not unique across sub-experiments |
 | P6 | GSE6965 | `LIMITED_USE`: in vitro dendritic cells, n=4; use type ambiguous |
 | P7 | GSE66099 | Eligible (pediatric stratum); infection unspecified + sterile SIRS; third-party aggregate of 6 GSEs |
 | P8 | GSE9960 | `LIMITED_USE` (PBMC, timing); counts in GEO contradict the paper |
@@ -66,20 +66,21 @@ Each item names the series that exposed it and a proposed wording fix. Under §6
 | R15 | §0 exclusion codes | `EXCLUDED` needs "a reason code" but no code list exists | P3 | Add a code list (e.g. `NOT_ACUTE`, `NOT_HUMAN`, `IN_VITRO_ONLY`, `OFF_TARGET_SEARCH_HIT`, `DUPLICATE`) |
 | R16 | §2.0 rule 5 | Prior antimicrobials are recorded for infection classes only; sterile post-surgical controls were all on broad-spectrum prophylaxis | P1 | Record antimicrobial exposure for every class |
 | R17 | §6.1 "research groups" | P1, P2 and P8 share investigators (Tang, McLean, Nepean/Sydney), and P1 is a multicentre sponsor trial | P1, P2, P8 | Define a research group (e.g. shared senior or corresponding author, or shared enrolment site) |
+| R18 | §1.6 patient identity | Sample-sheet IDs are reused across sub-experiments with different age and sex, so an ID is not a patient | P5 | Never treat a deposited ID as a patient key across batches; rely on the label-blind duplicate check |
 
 ## 4. Form fields that could not be filled
 
-Counted over the 9 screened series (P5 excluded):
+Counted over the 10 series:
 
 | Field(s) | Filled from public metadata or paper | Consequence |
 |---|---|---|
-| `damage_anchor` at sample level | **0 / 9** | §3.1 axis rests on author or consortium data (Tier 3 / 4 access) |
-| `severity_anchor` at sample level | **0 / 9** (group means only in 2 papers) | §3.2 axis rests on author data too |
-| `pretreatment_hours`, `pathogen_load` (sample level) | 0 / 9 | S8 and S9 secondaries likely infeasible from public data |
-| `draw_route`, `time_to_stabilization` | 1 / 9, 0 / 9 | Pre-analytical covariates will be mostly missing |
-| `acquisition` (community vs hospital) | 0 / 9 | |
-| `known_variants_reported`, `genotype_available` | 0 / 9 | As expected (§1.5) |
-| Sample-level age and sex | 2 / 9 (P3, P4) | Most age/sex covariates are cohort-level only |
+| `damage_anchor` at sample level | **0 / 10** | §3.1 axis rests on author or consortium data (Tier 3 / 4 access) |
+| `severity_anchor` at sample level | **1 / 10, partial** (P5: shock and survival in the sepsis arm only; group means in 2 other papers) | §3.2 axis rests on author data too |
+| `pretreatment_hours`, `pathogen_load` (sample level) | 0 / 10 | S8 and S9 secondaries likely infeasible from public data |
+| `draw_route`, `time_to_stabilization` | 1 / 10, 0 / 10 | Pre-analytical covariates will be mostly missing |
+| `acquisition` (community vs hospital) | 0 / 10 (P5 is hospital-acquired by design, not per sample) | |
+| `known_variants_reported`, `genotype_available` | 0 / 10 | As expected (§1.5) |
+| Sample-level age and sex | 3 / 10 (P3, P4, P5) | Most age/sex covariates are cohort-level only |
 
 **Form changes proposed (fields and codes only):** a missing-value convention (`NR` not reported vs `NA` not applicable; the template has none); a `time_anchor` column (R5); a `sample_unit` column (individual / pooled / chip-level GSM, because P9 has 47 GSMs for 25 pools); an `rna_qc_flag` column (P4 has 36 GSMs flagged low quality by the submitter); `total_leukocytes` in the specimen codes (R1).
 
@@ -94,7 +95,7 @@ Counted over the 9 screened series (P5 excluded):
 
 ## 6. Environment and access
 
-- `ftp.ebi.ac.uk` is blocked in the Research environment. ArrayExpress serves its sample sheets (SDRF) only from that host, so **every ArrayExpress cohort is unscreenable from the cloud** until it is added. The files are metadata, not expression data.
+- ArrayExpress serves its sample sheets (SDRF) only from `ftp.ebi.ac.uk`. It was blocked at first and added to the Research environment on 2026-12-02 (owner-approved); only the SDRF was fetched, no data files.
 - `pmc.ncbi.nlm.nih.gov` article pages return a reCAPTCHA to scripts; the PMC OAI service on `www.ncbi.nlm.nih.gov` works.
 - E-utilities (`eutils.ncbi.nlm.nih.gov`) worked during this run.
 

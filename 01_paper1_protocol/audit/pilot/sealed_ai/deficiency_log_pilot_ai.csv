@@ -15,7 +15,7 @@ PD-013,PILOT-P4,all,"damage_anchor (ISS, NISS, AIS)",§3.1,ACCESS_LIMITED,Per-sa
 PD-014,PILOT-P4,all,infection status at sampling,§2.4 Tier A,ACCESS_LIMITED,Not in GEO; held in Glue Grant clinical database,DOWNGRADES_TIER,AUTHOR_REQUEST,OPEN,,,
 PD-015,PILOT-P4,all,"insult_site_contamination (open injury, hollow viscus)",§2.4,MISSING,Not in GEO,LIMITS_AXIS,AUTHOR_REQUEST,OPEN,,,
 PD-016,PILOT-P4,36 GSMs,RNA quality,none (no QC field),BELOW_STANDARD,"Sample_description: ""Please notice that this sample with low RNA quality.""",COVARIATE_ONLY,ACCEPT_AS_LIMITATION,OPEN,,,Form has no QC column
-PD-017,PILOT-P5,all,all sample-level fields,§1.8a step 1,ACCESS_LIMITED,"SDRF sample sheet served only from ftp.ebi.ac.uk, which this cloud environment blocks",BLOCKS_ELIGIBILITY,DERIVE,OPEN,,,"Environment issue, not a cohort flaw: add ftp.ebi.ac.uk to the Research environment and re-screen"
+PD-017,PILOT-P5,all,all sample-level fields,§1.8a step 1,ACCESS_LIMITED,"SDRF sample sheet served only from ftp.ebi.ac.uk, which this cloud environment blocks",BLOCKS_ELIGIBILITY,DERIVE,RESOLVED,,SDRF read 2026-12-02 after ftp.ebi.ac.uk added to Research environment,"Environment issue, not a cohort flaw: add ftp.ebi.ac.uk to the Research environment and re-screen"
 PD-018,PILOT-P6,all,clinical cohort,§1.2,BELOW_STANDARD,"In vitro DCs from 2 donors, n=4",BLOCKS_ELIGIBILITY,ACCEPT_AS_LIMITATION,OPEN,,,
 PD-019,PILOT-P7,all,pathogen_detail; age; sex; tube_type,"§2.1, §1.5",MISSING,"""See original GSEs for clinical and technical information.""",DOWNGRADES_TIER,DERIVE,OPEN,,,Parent GSEs (GSE4607 etc.) not opened in pilot
 PD-020,PILOT-P7,all,independence,§1.6,AMBIGUOUS,Aggregate of six parent GSEs re-normalized by a third party,BLOCKS_ELIGIBILITY,DERIVE,OPEN,,,Register as one cohort with the parents; never count parents separately
@@ -30,3 +30,7 @@ PD-028,PILOT-P9,all,pathogen_load,"§2.0.6, §2.6",BELOW_STANDARD,Parasitaemia o
 PD-029,PILOT-P10,all,pmid / linked publication,§1.8 evidence,MISSING,No PMID; only a 2008 PhD thesis cited by Sweeney,DOWNGRADES_TIER,ACCEPT_AS_LIMITATION,OPEN,,,
 PD-030,PILOT-P10,all,class (sample level),§1.2 rule 4,BELOW_STANDARD,"Class only in Series_summary; GSM records say ""Patient N"" or ""Controle x""",BLOCKS_ELIGIBILITY,ACCEPT_AS_LIMITATION,OPEN,,,
 PD-031,PILOT-P10,all,n eligible,§1.2 rule 6,BELOW_STANDARD,3 patients with whole-blood samples,BLOCKS_ELIGIBILITY,ACCEPT_AS_LIMITATION,OPEN,,,
+PD-032,PILOT-P5,all,sampling_window_hours,§1.2 rule 5,MISSING,No per-sample time from surgery or sepsis onset,BLOCKS_ELIGIBILITY,AUTHOR_REQUEST,OPEN,,,
+PD-033,PILOT-P5,all,insult_subtype; derived_wound_class,§2.4,MISSING,Surgery type absent for all samples,LIMITS_AXIS,AUTHOR_REQUEST,OPEN,,,
+PD-034,PILOT-P5,all,pathogen_detail; source_site,§2.1,MISSING,Sepsis arm has no organism or site,DOWNGRADES_TIER,AUTHOR_REQUEST,OPEN,,,
+PD-035,PILOT-P5,all,individual ID (independence),§1.6,INCONSISTENT,IDs reused across exp1/exp2 with different age/sex (9 IDs); 39 samples have no exp tag,BLOCKS_ELIGIBILITY,DERIVE,OPEN,,,
