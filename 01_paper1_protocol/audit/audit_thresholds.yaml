@@ -141,3 +141,10 @@ limited_use:
 
 secondary_register: [S1_fungal, S2_malaria, S3_mixed, S4_infection_unspecified, S5_bacterial_subtypes, S6_viral_subtypes, S7_clean_vs_possible_PAMP_sterile, S8_pathogen_load_dose_response, S9_pretreatment, S10_time_course, S11_pediatric_pbmc_strata, S12_severity_standalone, S13_secondary_verdicts]
 new_secondary_requires_amendment_before_data_access: true
+
+coverage_safeguards:
+  class_agnostic_search_arm: true
+  unmapped_bucket: UNMAPPED
+  class_addition_trigger: {min_cohorts: 2, min_cases_per_cohort: 10, amendment_before_expression_access: true}
+  ontology: MONDO
+  completeness_table_axes: [pathogen_kingdom, sterile_insult_category]

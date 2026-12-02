@@ -227,7 +227,7 @@ Rules:
 
 ### 2.4 Sterile inflammation (planned primary)
 - **Definition:** a systemic inflammatory response to a non-infectious insult.
-- **Subtypes recorded:** trauma (with ISS [4]), burns (with TBSA), major surgery (including cardiopulmonary bypass), acute pancreatitis (non-infected, revised Atlanta [3]), ischemia–reperfusion or cardiac arrest, acute myocardial infarction, stroke (ischemic, hemorrhagic or subarachnoid), rhabdomyolysis, non-infectious acute liver failure (e.g. acetaminophen), heat stroke, and non-infectious ICU SIRS.
+- **Subtypes recorded:** trauma (with ISS [4]), burns (with TBSA), major surgery (including cardiopulmonary bypass), acute pancreatitis (non-infected, revised Atlanta [3]), ischemia–reperfusion or cardiac arrest, acute myocardial infarction, stroke (ischemic, hemorrhagic or subarachnoid), rhabdomyolysis, non-infectious acute liver failure (e.g. acetaminophen), heat stroke, pulmonary embolism, sickle-cell vaso-occlusive crisis, transfusion reactions, non-infectious ARDS (e.g. aspiration), obstetric syndromes (preeclampsia, HELLP), envenomation or poisoning, and non-infectious ICU SIRS.
 - **Tier A:** insult documented, infection excluded at sampling (negative cultures or adjudication), and the sample taken before any documented secondary infection.
 - **Tier B:** "non-infectious SIRS" as labeled by investigators.
 - **Reclassified:**
@@ -258,6 +258,19 @@ These are used only for normalization and sanity checks. They are **never** coun
 - **Record:** species (*P. falciparum* or other), parasitemia, severe versus uncomplicated, age, country.
 - **Why only secondary:** cohorts are mostly children in endemic regions, so age and geography are confounded with the class, and the clinical setting differs from the device's target ED/ICU. Parasite load must be a covariate [26].
 - Other parasitic infections are logged as `CATALOG_ONLY`.
+
+### 2.7 Coverage safeguards: catching classes nobody anticipated
+A class list written from memory will miss something. These five rules let the data reveal missing classes before any model is built.
+
+1. **Class-agnostic search arm.** Besides the per-class searches, one search ignores class entirely: acute or critical illness in blood (sepsis, SIRS, systemic inflammation, critically ill, ICU, emergency department, febrile, fever of unknown origin). It surfaces conditions the class searches can't, because they weren't imagined.
+2. **`UNMAPPED` bucket.** Any record of acute systemic inflammation that fits no class is logged as `UNMAPPED` with its condition, never silently excluded.
+3. **Trigger rule.** An unmapped condition found in **at least 2 cohorts with at least 10 cases each** triggers a logged class-addition amendment, written and committed *before any expression data is opened*. Below that, it stays `CATALOG_ONLY` and its counts are reported.
+4. **Ontology mapping.** Every cohort's condition is mapped to a standard disease-ontology term (MONDO), so coverage is checked against a full taxonomy rather than our memory.
+5. **Completeness table at audit close.** Cross-tabulate pathogen kingdoms (bacteria, viruses, fungi, protozoa, helminths) and sterile-insult categories against what was found. Every empty cell is marked either *searched, none found* or *not searched*. Reviewers see the gaps instead of discovering them.
+
+**Already added by applying this rule:**
+- **Pure-PAMP references in living humans:** experimental endotoxin challenge in volunteers [27] and vaccination-response cohorts. Both are PAMP-like stimuli with no tissue damage and no real infection, and go to `LIMITED_USE` → `MECHANISTIC_REFERENCE` (§1.2a).
+- **Other parasites** (babesiosis, visceral leishmaniasis, toxoplasmosis, *Strongyloides* hyperinfection) and **mycobacteria** (TB, non-tuberculous): `CATALOG_ONLY`, counted in the completeness table.
 
 ## 3. Axis protocols
 
@@ -386,3 +399,4 @@ These six settings are judgment calls: no paper or standard fixes them. They mus
 24. Hall, Keri K., and Jason A. Lyman. "Updated Review of Blood Culture Contamination." *Clinical Microbiology Reviews*, vol. 19, no. 4, 2006, pp. 788–802. PMID 17041144.
 25. Gupta, Shipra, et al. "Culture-Negative Severe Sepsis: Nationwide Trends and Outcomes." *Chest*, vol. 150, no. 6, 2016, pp. 1251–59. doi:10.1016/j.chest.2016.08.1460.
 26. Lee, Hyun Jae, et al. "Integrated Pathogen Load and Dual Transcriptome Analysis of Systemic Host-Pathogen Interactions in Severe Malaria." *Science Translational Medicine*, vol. 10, no. 447, 2018, eaar3619. doi:10.1126/scitranslmed.aar3619.
+27. Calvano, Steve E., et al. "A Network-Based Analysis of Systemic Inflammation in Humans." *Nature*, vol. 437, no. 7061, 2005, pp. 1032–37. PMID 16136080.
