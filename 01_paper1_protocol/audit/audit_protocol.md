@@ -183,6 +183,15 @@ Rules:
 
 ## 2. Class protocols
 
+### 2.0 Rules shared by every infection class
+1. **Which diagnosis counts.** The label is the study's *final* adjudicated diagnosis. The diagnosis at sampling is recorded too, and any difference is logged. The device only sees the patient at sampling, so a large gap between the two is itself a finding.
+2. **Colonization is not infection.** An organism from a non-sterile site without a compatible syndrome doesn't count. A respiratory virus detected in the upper airway alone is Tier B at most, because asymptomatic detection is common [23].
+3. **Blood-culture contaminants.** A single positive culture of a common skin commensal (coagulase-negative staphylococci, *Corynebacterium*, *Bacillus*, *Cutibacterium*, viridans streptococci) without a confirming repeat is treated as a contaminant, not Tier A [24].
+4. **Culture-negative sepsis is expected to be large.** In US data, 47% of severe-sepsis admissions had no identified organism [25]. These go to *infection, unspecified* (§2.1): they count for infection versus sterile only, and the bucket's size is reported.
+5. **Prior antimicrobials.** Record hours of effective therapy before sampling. More than 24 h is a flagged stratum, because treatment can blunt the pathogen signal.
+6. **Pathogen load.** Record it wherever available: bacterial DNA load, blood-culture time-to-positivity, viral load or Ct, parasitemia. In severe malaria, up to 99% of the host's differential expression was driven by parasite load [26]. Without load as a covariate, a "PAMP score" may only be measuring burden.
+7. **Polymicrobial infection.** Several organisms of the same kingdom stay in their class. Organisms from different kingdoms (for example bacterial plus viral) go to **mixed** (§4).
+
 ### 2.1 Bacterial infection (planned primary)
 - **Definition:** acute bacterial infection with a systemic host response, either sepsis under Sepsis-3 [1] or bacterial infection seen in the ED or as an inpatient.
 - **Tier A:** culture- or PCR-confirmed pathogen from a clinically compatible site, with a viral workup that is negative or not reported.
@@ -191,7 +200,10 @@ Rules:
   - Viral co-detection goes to **mixed** (section 4).
   - "Sepsis" with no stated etiology goes to **infection, unspecified**. It counts for infection versus sterile, not for bacterial versus viral.
   - *M. tuberculosis* and other chronic infections go to `CATALOG_ONLY` (Paper 2).
-- **Record:** pathogen, site, Gram class, antibiotic exposure before sampling, severity anchors.
+- **Subtypes recorded:** Gram-positive, Gram-negative, anaerobe, and atypical or intracellular (*Mycoplasma*, *Legionella*, *Chlamydia*, *Rickettsia*, *Leptospira*); toxin-mediated disease (toxic shock) flagged.
+- **Source site:** lung, urinary, abdominal, skin and soft tissue, primary bloodstream, CNS, other or unknown.
+- **Acquisition:** community versus hospital-acquired.
+- **Record:** pathogen, site, Gram class, antibiotic exposure before sampling, pathogen load, severity anchors.
 
 ### 2.2 Viral infection (planned primary)
 - **Definition:** acute symptomatic viral infection in a hospital or ED setting.
@@ -201,6 +213,8 @@ Rules:
   - Challenge studies go to `CHALLENGE`.
   - Chronic viral infection (HIV, HBV, HCV) goes to `CATALOG_ONLY`.
   - Bacterial co-detection goes to **mixed**.
+- **Subtypes recorded:** influenza, RSV, SARS-CoV-2, other respiratory viruses (hMPV, parainfluenza, adenovirus, rhinovirus/enterovirus), arboviral or systemic viruses (e.g. dengue), and primary herpesvirus infection.
+- **Special cases:** rhinovirus as the only finding is Tier B at most (frequently asymptomatic [23]). CMV, EBV or HSV *reactivation* in critically ill patients is not a viral-class case; it goes to **mixed** or Paper 2 (altered host).
 - **SARS-CoV-2 cap:** COVID-19 deposits could swamp this class. The viral class needs **at least 2 non-SARS-CoV-2 cohorts** to reach PRIMARY. SARS-CoV-2 is reported as its own stratum, and at most 50% of viral discovery cases may be SARS-CoV-2.
 
 ### 2.3 Fungal infection (conditional primary)
@@ -208,15 +222,17 @@ Rules:
 - **Tier A:** *proven* under the EORTC/MSGERC 2020 criteria [2], or candidemia confirmed by blood culture.
 - **Tier B:** *probable* under EORTC/MSGERC 2020.
 - **Excluded:** *possible* cases, colonization, and mucocutaneous-only disease.
+- **Subtypes recorded:** *Candida* (candidemia or invasive candidiasis), *Aspergillus*, Mucorales, *Pneumocystis*, *Cryptococcus*, endemic mycoses. Expect them to be pooled for analysis because counts will be small.
 - **Known confound:** most invasive fungal disease occurs in immunocompromised hosts (hematologic malignancy, transplant, neutropenia). Host status must be recorded. If fungal cases are nearly all immunocompromised and the comparators are not, "fungal" cannot be separated from "immunosuppressed", and the class drops to SECONDARY at most, whatever the counts.
 
 ### 2.4 Sterile inflammation (planned primary)
 - **Definition:** a systemic inflammatory response to a non-infectious insult.
-- **Subtypes recorded:** trauma (with ISS [4]), burns (with TBSA), major surgery (including cardiopulmonary bypass), acute pancreatitis (non-infected, revised Atlanta [3]), ischemia–reperfusion or cardiac arrest, and non-infectious ICU SIRS.
+- **Subtypes recorded:** trauma (with ISS [4]), burns (with TBSA), major surgery (including cardiopulmonary bypass), acute pancreatitis (non-infected, revised Atlanta [3]), ischemia–reperfusion or cardiac arrest, acute myocardial infarction, stroke (ischemic, hemorrhagic or subarachnoid), rhabdomyolysis, non-infectious acute liver failure (e.g. acetaminophen), heat stroke, and non-infectious ICU SIRS.
 - **Tier A:** insult documented, infection excluded at sampling (negative cultures or adjudication), and the sample taken before any documented secondary infection.
 - **Tier B:** "non-infectious SIRS" as labeled by investigators.
 - **Reclassified:**
   - Autoimmune flare and malignancy-associated inflammation go to `CATALOG_ONLY` (Paper 2).
+  - Iatrogenic or host-driven hyperinflammation (CAR-T cytokine release syndrome, HLH/MAS) and drug reactions (e.g. DRESS) go to `CATALOG_ONLY` (Paper 2). They are sterile, but the host is altered or the trigger is a drug.
   - Later secondary infection goes to **mixed** (time-course).
 - **Diversity rule:** to reach PRIMARY, sterile cases must span **at least 2 insult subtypes**, and no single subtype may supply more than 70% of cases. Otherwise "sterile" just means "trauma".
 - **Insult-site microenvironment ("is sterile really sterile?").** Many "sterile" insults open a route for microbial products. Plasma endotoxin rose in all 48 patients in one cardiopulmonary-bypass study [17], although another study found none when perfusion was kept adequate [18]. A sterile label that hides PAMP exposure would contaminate the DAMP reference. Record per sample:
@@ -235,6 +251,13 @@ Rules:
 These are used only for normalization and sanity checks. They are **never** counted in a primary contrast and **never** used to report diagnostic performance, because healthy-control comparisons inflate AUROC and do not match the triage setting.
 
 ---
+
+### 2.6 Parasitic infection: malaria (planned SECONDARY)
+- **Why include it:** a pathogen class that is neither bacterial nor viral, with blood-transcriptome cohorts available. It tests whether the PAMP axis generalizes beyond the two classes it will mostly be trained on.
+- **Tier A:** microscopy, rapid diagnostic test or PCR confirmation with parasitemia quantified. **Tier B:** clinical malaria adjudicated by investigators.
+- **Record:** species (*P. falciparum* or other), parasitemia, severe versus uncomplicated, age, country.
+- **Why only secondary:** cohorts are mostly children in endemic regions, so age and geography are confounded with the class, and the clinical setting differs from the device's target ED/ICU. Parasite load must be a covariate [26].
+- Other parasitic infections are logged as `CATALOG_ONLY`.
 
 ## 3. Axis protocols
 
@@ -261,6 +284,25 @@ These are used only for normalization and sanity checks. They are **never** coun
 ## 4. Mixed states (Paper 1 secondary)
 - **States recorded:** bacterial plus viral coinfection; infection plus major tissue damage (post-trauma or post-operative infection); sterile insult followed by later secondary infection (time-course).
 - **No GO gate.** These states test whether the model avoids forcing mutually exclusive classes. They are included as a secondary test if at least 1 cohort has 20 or more mixed cases.
+
+### 4.1 Secondary analyses register
+**What "secondary" means:** pre-specified here, analyzed with confidence intervals, labeled exploratory in the paper, and never allowed to change or rescue a primary conclusion. A secondary analysis not on this list needs a logged amendment *before* its data is opened.
+
+| ID | Analysis | Source rule |
+|---|---|---|
+| S1 | Fungal class, if its verdict is SECONDARY | §2.3 |
+| S2 | Malaria as a non-bacterial, non-viral PAMP test | §2.6 |
+| S3 | Mixed states (coinfection; infection plus damage; later secondary infection) | §4 |
+| S4 | *Infection, unspecified* (culture-negative): infection versus sterile only | §2.0 rule 4 |
+| S5 | Bacterial subtypes: Gram-positive versus Gram-negative; by source site | §2.1 |
+| S6 | Viral subtypes, including SARS-CoV-2 versus other viruses | §2.2 |
+| S7 | Clean sterile versus `sterile_possible_PAMP`: does the PAMP score detect hidden microbial exposure? | §2.4 |
+| S8 | Pathogen-load dose–response: does the PAMP score rise with load? | §2.0 rule 6 |
+| S9 | Antimicrobial pretreatment over 24 h | §2.0 rule 5 |
+| S10 | Time course (samples after the 48 h window) | §1.3 |
+| S11 | Pediatric, PBMC and leukocyte-subset strata | §1.3, §1.2 |
+| S12 | Severity as a standalone output | §3.2 |
+| S13 | Any class or axis whose audit verdict is SECONDARY | §6.1 |
 
 ## 5. Paper 2 and Paper 3 classes (catalog only)
 - **Paper 2:** autoimmune or autoinflammatory flare, malignancy-associated inflammation, immunosuppressed hosts (transplant, neutropenia, chemotherapy, chronic steroids), and chronic infection (HIV, TB).
@@ -304,6 +346,8 @@ Applied once the audit closes, before any expression download:
 The study is evaluated against PROBAST+AI [7]. This audit covers its *participants and data sources* and *outcome* domains.
 
 ## 8. Defaults the owner may change
+
+These six settings are judgment calls: no paper or standard fixes them. They must be locked **before** any cohort is counted, so they can't be tuned (even unintentionally) to make a class pass. After the freeze they can change only through a logged, disclosed amendment.
 | ID | Default |
 |---|---|
 | D-A1 | Adults only for primary analyses |
@@ -338,3 +382,7 @@ The study is evaluated against PROBAST+AI [7]. This audit covers its *participan
 20. Seok, Junhee, et al. "Genomic Responses in Mouse Models Poorly Mimic Human Inflammatory Diseases." *Proceedings of the National Academy of Sciences*, vol. 110, no. 9, 2013, pp. 3507–12. PMID 23401516.
 21. Takao, Keizo, and Tsuyoshi Miyakawa. "Genomic Responses in Mouse Models Greatly Mimic Human Inflammatory Diseases." *Proceedings of the National Academy of Sciences*, vol. 112, no. 4, 2015, pp. 1167–72. PMID 25092317.
 22. Nygaard, Vegard, et al. "Methods That Remove Batch Effects While Retaining Group Differences May Lead to Exaggerated Confidence in Downstream Analyses." *Biostatistics*, vol. 17, no. 1, 2016, pp. 29–39. PMID 26272994.
+23. Jartti, Tuomas, et al. "Identification of Respiratory Viruses in Asymptomatic Subjects: Asymptomatic Respiratory Viral Infections." *Pediatric Infectious Disease Journal*, vol. 27, no. 12, 2008, pp. 1103–07. PMID 18978518.
+24. Hall, Keri K., and Jason A. Lyman. "Updated Review of Blood Culture Contamination." *Clinical Microbiology Reviews*, vol. 19, no. 4, 2006, pp. 788–802. PMID 17041144.
+25. Gupta, Shipra, et al. "Culture-Negative Severe Sepsis: Nationwide Trends and Outcomes." *Chest*, vol. 150, no. 6, 2016, pp. 1251–59. doi:10.1016/j.chest.2016.08.1460.
+26. Lee, Hyun Jae, et al. "Integrated Pathogen Load and Dual Transcriptome Analysis of Systemic Host-Pathogen Interactions in Severe Malaria." *Science Translational Medicine*, vol. 10, no. 447, 2018, eaar3619. doi:10.1126/scitranslmed.aar3619.

@@ -62,6 +62,18 @@ class_rules:
       pancreatitis: {infected_necrosis: false}
       ischemia: {gut_ischemia_suspected: false}
     wound_class_source: derived_from_procedure
+  parasitic_malaria:
+    planned: SECONDARY
+    covariate_required: parasitemia
+  infection_shared:
+    label_source: final_adjudicated_diagnosis
+    record_diagnosis_at_sampling: true
+    upper_airway_virus_only_max_tier: B
+    single_commensal_blood_culture: contaminant
+    culture_negative_bucket: infection_unspecified
+    pretreatment_flag_hours: 24
+    record_pathogen_load: true
+    cross_kingdom_polymicrobial: mixed
   healthy_controls:
     role: REFERENCE_ONLY
     counted_in_primary_contrast: false
@@ -126,3 +138,6 @@ limited_use:
   new_use_requires_amendment_before_data_access: true
   locked_signature_validation_min_gene_coverage: 1.0
   partial_failure: split_samples   # passing subset stays eligible if >= min_eligible_samples
+
+secondary_register: [S1_fungal, S2_malaria, S3_mixed, S4_infection_unspecified, S5_bacterial_subtypes, S6_viral_subtypes, S7_clean_vs_possible_PAMP_sterile, S8_pathogen_load_dose_response, S9_pretreatment, S10_time_course, S11_pediatric_pbmc_strata, S12_severity_standalone, S13_secondary_verdicts]
+new_secondary_requires_amendment_before_data_access: true
